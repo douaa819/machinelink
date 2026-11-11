@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Firebase configuration
+google-services.json
+
+# Keystore files
+*.jks
+*.keystore
