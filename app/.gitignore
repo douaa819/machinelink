@@ -1,0 +1,10 @@
+/build
+# Firebase configuration
+google-services.json
+
+# Keystore files
+*.jks
+*.keystore
+
+# Local configuration
+local.properties
