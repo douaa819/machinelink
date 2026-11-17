@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">MachineLink</string>
+    <string name="machines_title">Liste des machines</string>
 </resources>
