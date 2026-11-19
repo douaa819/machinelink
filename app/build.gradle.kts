@@ -64,4 +64,7 @@ dependencies {
     // le ViewModel dans Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+
+    testImplementation(libs.kotlinx.coroutines.test)
+
 }

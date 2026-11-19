@@ -1,4 +1,9 @@
 <resources>
     <string name="app_name">MachineLink</string>
     <string name="machines_title">Liste des machines</string>
+    <string name="machines_empty">Aucune machine disponible</string>
+    <string name="machines_error">Erreur lors du chargement des machines</string>
+    <string name="machine_online">En ligne</string>
+    <string name="machine_offline">Hors ligne</string>
+    <string name="retry">Réessayer</string>
 </resources>

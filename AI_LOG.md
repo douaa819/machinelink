@@ -70,13 +70,50 @@ Objectif : créer le package data avec :
   Vérification : explique comment je teste.
 
 
-**Accepté / modifié / rejeté :**
+**Accepté  :**
 
 l'ajout du package Data avec les data class et leur etat demandé et le faux repository des données factiles.
 
 
 **Erreurs de l'outil et corrections :**
-
-
-
+Rien 
 **Vérifications :**
+- `./gradlew test` et ` ./gradlew assembleDebug `  build réussi.
+git status et git diff
+**Vérifications :**
+
+## Séance 2 : 18/11/2026 : Creation de 1er Ecran <liste des machines>
+
+**Prompt clé :**
+Contexte : App Android MachineLink (Kotlin, 100 % Compose, Material 3,
+Navigation 3, MVVM). Respecte strictement AGENTS.md.
+Objectif : créer l'écran Liste des machines dans ui/machines/ :
+- MachinesUiState : sealed interface avec Loading, Success(machines)
+  (y compris liste vide) et Error(message).
+- MachinesViewModel : reçoit MachineRepository, lit getMachines(), expose
+  un StateFlow public en lecture seule (état modifiable privé).
+- MachinesRoute : branche le ViewModel (collectAsStateWithLifecycle).
+- MachinesScreen : sans état, reçoit l'état et des lambdas
+  (onMachineClick: (String) -> Unit). Liste avec LazyColumn,
+  key = { it.id }, contentPadding et Arrangement.spacedBy. Chaque ligne
+  affiche le nom et en ligne / hors ligne.
+- Une Preview par état du UiState (Loading, Success, liste vide, Error).
+- AppNavigation : remplacer l'écran temporaire par MachinesRoute.
+  Contraintes : aucune dépendance ajoutée, aucun fichier Gradle modifié,
+  pas de !!, pas de collectAsState(), aucun texte ni couleur en dur
+  (strings.xml, MaterialTheme), tout composable public prend un modifier,
+  l'écran ne connaît jamais les données (il passe par le ViewModel).
+  Pour fournir le repository au ViewModel sans nouvelle dépendance, propose
+  une solution simple dans le plan et explique-la. Ne modifie rien hors de
+  cette tâche.
+  Étape : propose d'abord un plan. N'écris pas de code avant ma validation.
+  Vérification : explique comment je teste (rotation, liste vide, erreur).
+
+
+*Erreurs de l'outil et corrections :**
+
+Le plan que l IA m a donne propose :
+ - un seul fichier qui regroupe la Route et le Screen alors qu il faux les separarer car chacun a ses propres fonctionnalites il faux separer les responsabilites 
+ - Injection de dependances avec viewmodel recevant FauxMachineRepository directement alors que MachineViewModel doit recevoir l'interface MachineRepostory en parametre et l implementation sera fournie par une ViewModelProvider.Factory
+
+
