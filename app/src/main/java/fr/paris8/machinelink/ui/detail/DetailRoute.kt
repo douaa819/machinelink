@@ -1,0 +1,24 @@
+package fr.paris8.machinelink.ui.detail
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+@Composable
+fun DetailRoute(
+    machineId: String,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DetailViewModel = viewModel(factory = DetailViewModel.provideFactory(machineId))
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    DetailScreen(
+        uiState = uiState,
+        onBackClick = onBackClick,
+        onRetry = { viewModel.retry() },
+        modifier = modifier
+    )
+}

@@ -1,0 +1,161 @@
+package fr.paris8.machinelink.ui.detail
+
+import fr.paris8.machinelink.data.Alerte
+import fr.paris8.machinelink.data.Machine
+import fr.paris8.machinelink.data.MachineRepository
+import fr.paris8.machinelink.data.Mesure
+import fr.paris8.machinelink.data.TypeAlerte
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+class DetailTestMachineRepository : MachineRepository {
+
+    var machineResult: Result<Machine?> = Result.success(null)
+    var mesuresResult: Result<List<Mesure>> = Result.success(emptyList())
+    var alertesResult: Result<List<Alerte>> = Result.success(emptyList())
+
+    override fun getMachines(): Flow<List<Machine>> = flow { emit(emptyList()) }
+
+    override fun getMachine(id: String): Flow<Machine?> = flow {
+        machineResult.fold(
+            onSuccess = { emit(it) },
+            onFailure = { throw it }
+        )
+    }
+
+    override fun getMesures(machineId: String): Flow<List<Mesure>> = flow {
+        mesuresResult.fold(
+            onSuccess = { emit(it) },
+            onFailure = { throw it }
+        )
+    }
+
+    override fun getAlertes(machineId: String): Flow<List<Alerte>> = flow {
+        alertesResult.fold(
+            onSuccess = { emit(it) },
+            onFailure = { throw it }
+        )
+    }
+
+    override suspend fun ajouterMachine(machine: Machine) {
+        // no-op
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class DetailViewModelTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+    private lateinit var repository: DetailTestMachineRepository
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+        repository = DetailTestMachineRepository()
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun initialStateIsLoading() = runTest {
+        val viewModel = DetailViewModel("1", repository)
+        assertEquals(DetailUiState.Loading, viewModel.uiState.value)
+    }
+
+    @Test
+    fun successStateWhenMachineExists() = runTest {
+        val machine = Machine("1", "Cuve A", 25.0, 10.0, true, false)
+        val mesure = Mesure("1", 22.5, 85.0, 1000L)
+        val alerte = Alerte("a1", "1", TypeAlerte.TEMPERATURE_HAUTE, "Alerte test", 1000L)
+
+        repository.machineResult = Result.success(machine)
+        repository.mesuresResult = Result.success(listOf(mesure))
+        repository.alertesResult = Result.success(listOf(alerte))
+
+        val viewModel = DetailViewModel("1", repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state is DetailUiState.Success)
+        val successState = state as DetailUiState.Success
+        assertEquals("Cuve A", successState.machine.nom)
+        assertEquals(1, successState.mesures.size)
+        assertEquals(1, successState.alertes.size)
+    }
+
+    @Test
+    fun notFoundStateWhenMachineIsNull() = runTest {
+        repository.machineResult = Result.success(null)
+
+        val viewModel = DetailViewModel("1", repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        advanceUntilIdle()
+
+        assertEquals(DetailUiState.NotFound, viewModel.uiState.value)
+    }
+
+    @Test
+    fun errorStateWhenFlowThrows() = runTest {
+        val errorMessage = "Erreur base de données"
+        repository.machineResult = Result.failure(RuntimeException(errorMessage))
+
+        val viewModel = DetailViewModel("1", repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state is DetailUiState.Error)
+        assertEquals(errorMessage, (state as DetailUiState.Error).message)
+    }
+
+    @Test
+    fun retryReloadsDataSuccessfully() = runTest {
+        val errorMessage = "Erreur temporaire"
+        repository.machineResult = Result.failure(RuntimeException(errorMessage))
+
+        val viewModel = DetailViewModel("1", repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value is DetailUiState.Error)
+
+        val machine = Machine("1", "Cuve A", 25.0, 10.0, true, false)
+        repository.machineResult = Result.success(machine)
+
+        viewModel.retry()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state is DetailUiState.Success)
+        assertEquals("Cuve A", (state as DetailUiState.Success).machine.nom)
+    }
+}

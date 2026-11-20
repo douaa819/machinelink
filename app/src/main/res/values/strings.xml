@@ -6,4 +6,23 @@
     <string name="machine_online">En ligne</string>
     <string name="machine_offline">Hors ligne</string>
     <string name="retry">Réessayer</string>
+
+    <!-- Écran Détail -->
+    <string name="detail_title">Détail de la machine</string>
+    <string name="detail_not_found">Machine introuvable</string>
+    <string name="detail_error">Erreur lors du chargement des détails</string>
+    <string name="temperature_label">Température</string>
+    <string name="niveau_label">Niveau</string>
+    <string name="seuil_label">Seuil : %1$.1f</string>
+    <string name="vanne_label">Vanne de refroidissement :</string>
+    <string name="vanne_ouverte">Ouverte</string>
+    <string name="vanne_fermee">Fermée</string>
+    <string name="alertes_title">Alertes actives</string>
+    <string name="no_alertes">Aucune alerte active</string>
+    <string name="historique_title">Historique des mesures</string>
+    <string name="no_mesures">Aucune mesure enregistrée</string>
+    <string name="chart_title">Évolution de la température</string>
+    <string name="chart_not_enough_data">Données insuffisantes pour afficher le graphique</string>
+    <string name="chart_content_description">Graphique d\'évolution de la température de la machine au fil du temps</string>
+    <string name="back_button_desc">Retour à la liste des machines</string>
 </resources>
