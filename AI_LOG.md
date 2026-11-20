@@ -117,10 +117,20 @@ plus tard, étape L).
    chaque recomposition.
 5. Tout l'écran dans un seul fichier d'environ 400 lignes.
 
-**Corrections :** [à remplir après le commit de correction : décris ce que
-tu as fait pour chacune].
+**Corrections :**
+1. Bouton retour : `Text("←")` remplacé par une `Icon` de flèche retour avec
+   `contentDescription` issu de `strings.xml`.
+2. Padding doublé : retrait de `windowInsetsPadding(systemBars)`, car
+   `Scaffold` fournit déjà `innerPadding`.
+3. Cas sans mesure : affichage de « -- » et aucun avertissement, au lieu de
+   0.0 qui déclenchait une fausse alerte de niveau.
+4. Formats : `"%.1f °C"` et `"%.1f %%"` déplacés dans `strings.xml` avec un
+   argument (`%1$.1f`), pour respecter « aucun texte en dur ».
+5. `SimpleDateFormat` mémorisé avec `remember` : sans cela, il est recréé à
+   chaque recomposition alors qu'il ne change pas.
 
-**Vérifications :** 
+**Vérifications :** tests unitaires, compilation, navigation Liste → Détail
+→ retour, rotation.
 
 ---
 

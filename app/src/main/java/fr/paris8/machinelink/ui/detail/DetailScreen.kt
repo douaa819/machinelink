@@ -10,25 +10,26 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -59,23 +60,16 @@ fun DetailScreen(
         else -> stringResource(id = R.string.detail_title)
     }
 
-    val backButtonDesc = stringResource(id = R.string.back_button_desc)
-
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
                 title = { Text(text = title) },
                 navigationIcon = {
-                    IconButton(
-                        onClick = onBackClick,
-                        modifier = Modifier.semantics {
-                            contentDescription = backButtonDesc
-                        }
-                    ) {
-                        Text(
-                            text = "←",
-                            style = MaterialTheme.typography.titleLarge
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(id = R.string.back_button_desc)
                         )
                     }
                 }
@@ -85,8 +79,7 @@ fun DetailScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .windowInsetsPadding(WindowInsets.systemBars),
+                .padding(innerPadding),
             contentAlignment = Alignment.Center
         ) {
             when (uiState) {
@@ -127,13 +120,19 @@ fun DetailScreen(
 
                 is DetailUiState.Success -> {
                     val latestMesure = uiState.mesures.lastOrNull()
-                    val temp = latestMesure?.temperature ?: 0.0
-                    val tempSeuil = uiState.machine.seuilTemperature
-                    val isTempWarning = temp > tempSeuil
+                    val valeurAbsente = stringResource(id = R.string.valeur_absente)
 
-                    val niv = latestMesure?.niveau ?: 0.0
+                    val tempSeuil = uiState.machine.seuilTemperature
+                    val tempValue = latestMesure?.let {
+                        stringResource(id = R.string.temperature_format, it.temperature)
+                    } ?: valeurAbsente
+                    val isTempWarning = latestMesure?.let { it.temperature > tempSeuil } ?: false
+
                     val nivSeuil = uiState.machine.seuilNiveau
-                    val isNivWarning = niv < nivSeuil
+                    val nivValue = latestMesure?.let {
+                        stringResource(id = R.string.niveau_format, it.niveau)
+                    } ?: valeurAbsente
+                    val isNivWarning = latestMesure?.let { it.niveau < nivSeuil } ?: false
 
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -150,14 +149,14 @@ fun DetailScreen(
                             ) {
                                 KpiCard(
                                     title = stringResource(id = R.string.temperature_label),
-                                    value = "%.1f °C".format(temp),
+                                    value = tempValue,
                                     seuil = tempSeuil,
                                     isWarning = isTempWarning,
                                     modifier = Modifier.weight(1f)
                                 )
                                 KpiCard(
                                     title = stringResource(id = R.string.niveau_label),
-                                    value = "%.1f %%".format(niv),
+                                    value = nivValue,
                                     seuil = nivSeuil,
                                     isWarning = isNivWarning,
                                     modifier = Modifier.weight(1f)
@@ -399,7 +398,7 @@ fun AlertesCard(
     alertes: List<Alerte>,
     modifier: Modifier = Modifier
 ) {
-    val dateFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    val dateFormat = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
 
     Card(
         modifier = modifier.fillMaxWidth()
@@ -454,7 +453,7 @@ fun HistoriqueMesures(
     mesures: List<Mesure>,
     modifier: Modifier = Modifier
 ) {
-    val dateFormat = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault())
+    val dateFormat = remember { SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()) }
 
     Card(
         modifier = modifier.fillMaxWidth()
@@ -491,11 +490,11 @@ fun HistoriqueMesures(
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             Text(
-                                text = "%.1f °C".format(mesure.temperature),
+                                text = stringResource(id = R.string.temperature_format, mesure.temperature),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             Text(
-                                text = "%.1f %%".format(mesure.niveau),
+                                text = stringResource(id = R.string.niveau_format, mesure.niveau),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }

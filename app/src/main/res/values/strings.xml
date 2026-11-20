@@ -25,4 +25,7 @@
     <string name="chart_not_enough_data">Données insuffisantes pour afficher le graphique</string>
     <string name="chart_content_description">Graphique d\'évolution de la température de la machine au fil du temps</string>
     <string name="back_button_desc">Retour à la liste des machines</string>
+    <string name="valeur_absente">--</string>
+    <string name="temperature_format">%1$.1f °C</string>
+    <string name="niveau_format">%1$.1f %%</string>
 </resources>
