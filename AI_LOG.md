@@ -132,6 +132,13 @@ plus tard, étape L).
 **Vérifications :** tests unitaires, compilation, navigation Liste → Détail
 → retour, rotation.
 
+**Rangement (décision personnelle) :** `DetailScreen.kt` faisait environ
+400 lignes. J'ai décidé de créer le sous-dossier `ui/detail/composants/`
+et d'y placer un composable par fichier (`StatusCard`, `KpiCard`,
+`EvolutionChart`, `AlertesCard`, `HistoriqueMesures`) pour faciliter la
+lecture. Déplacement pur, sans changer le comportement. Vérifié par le
+build, les tests unitaires (même nombre) et l'émulateur.
+
 ---
 
 ## Bilan réflexif 
