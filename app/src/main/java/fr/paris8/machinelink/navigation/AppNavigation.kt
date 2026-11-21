@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import fr.paris8.machinelink.ui.ajout.AjoutRoute
 import fr.paris8.machinelink.ui.detail.DetailRoute
 import fr.paris8.machinelink.ui.machines.MachinesRoute
 import kotlinx.serialization.Serializable
@@ -19,6 +20,9 @@ data object Liste : NavKey
 
 @Serializable
 data class Detail(val machineId: String) : NavKey
+
+@Serializable
+data object Ajout : NavKey
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -35,6 +39,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                         .windowInsetsPadding(WindowInsets.systemBars),
                     onMachineClick = { machineId ->
                         backStack.add(Detail(machineId))
+                    },
+                    onAjouterClick = {
+                        backStack.add(Ajout)
                     }
                 )
             }
@@ -42,6 +49,23 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 DetailRoute(
                     machineId = key.machineId,
                     onBackClick = {
+                        if (backStack.size > 1) {
+                            backStack.remove(key)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.systemBars)
+                )
+            }
+            entry<Ajout> { key ->
+                AjoutRoute(
+                    onBackClick = {
+                        if (backStack.size > 1) {
+                            backStack.remove(key)
+                        }
+                    },
+                    onSuccess = {
                         if (backStack.size > 1) {
                             backStack.remove(key)
                         }

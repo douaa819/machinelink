@@ -16,10 +16,14 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -40,6 +44,7 @@ fun MachinesScreen(
     uiState: MachinesUiState,
     modifier: Modifier = Modifier,
     onMachineClick: (String) -> Unit,
+    onAjouterClick: () -> Unit,
     onRetry: () -> Unit
 ) {
     Scaffold(
@@ -48,6 +53,14 @@ fun MachinesScreen(
             TopAppBar(
                 title = { Text(text = stringResource(id = R.string.machines_title)) }
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAjouterClick) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = stringResource(id = R.string.ajouter_machine_fab_desc)
+                )
+            }
         }
     ) { innerPadding ->
         Box(
@@ -157,6 +170,7 @@ fun MachinesScreenLoadingPreview() {
         MachinesScreen(
             uiState = MachinesUiState.Loading,
             onMachineClick = {},
+            onAjouterClick = {},
             onRetry = {}
         )
     }
@@ -174,6 +188,7 @@ fun MachinesScreenSuccessPreview() {
                 )
             ),
             onMachineClick = {},
+            onAjouterClick = {},
             onRetry = {}
         )
     }
@@ -186,6 +201,7 @@ fun MachinesScreenEmptyPreview() {
         MachinesScreen(
             uiState = MachinesUiState.Success(emptyList()),
             onMachineClick = {},
+            onAjouterClick = {},
             onRetry = {}
         )
     }
@@ -198,6 +214,7 @@ fun MachinesScreenErrorPreview() {
         MachinesScreen(
             uiState = MachinesUiState.Error("Erreur de connexion"),
             onMachineClick = {},
+            onAjouterClick = {},
             onRetry = {}
         )
     }

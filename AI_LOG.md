@@ -139,10 +139,48 @@ et d'y placer un composable par fichier (`StatusCard`, `KpiCard`,
 lecture. Déplacement pur, sans changer le comportement. Vérifié par le
 build, les tests unitaires (même nombre) et l'émulateur.
 
----
+
+
+
+
+## Étape G : Écran Ajout d'une machine (20/11/2026)
+
+**Objectif :** formulaire d'ajout d'une machine (nom, seuil de température,
+seuil de niveau) avec validation, accessible depuis un bouton « + » de la
+liste.
+
+**Prompt clé :** création de `ui/ajout/` (UiState, ViewModel, Route, Screen,
+composants), id généré dans le ViewModel, virgule française acceptée,
+validation (nom non vide, seuils numériques, niveau entre 0 et 100),
+bouton « + » dans la liste, test unitaire de validation.
+
+**Accepté :** découpage en composants (`AjoutTopBar`, `AjoutForm`,
+`AjoutSaveButton`), id généré par le ViewModel, une Preview par état.
+
+**Modifié / rejeté (7 précisions demandées avant de valider) :**
+- Chaîne en double (`back_button_desc_ajout`) : réutilisation de
+  `back_button_desc`.
+- Statut d'enregistrement placé dans `AjoutUiState` pour que saisie et
+  statut survivent ensemble à la rotation.
+- Risque de double retour à la liste après succès : explication demandée.
+- Protection contre le double clic sur Enregistrer.
+- Validation : niveau 0 à 100 inclus, refus de NaN et Infinity, `trim()`
+  sur le nom.
+- Test sans comparer l'id aléatoire, sans bibliothèque de mock.
+
+**Décision personnelle :** le nom accepte les chiffres, car un code
+numérique est un nom valide pour une machine ; seul un nom vide est refusé.
+
+**Erreurs de l'outil :** aucune dans le code ; les
+7 points ci-dessus ont été corrigés au niveau du plan 
+
+**Vérifications :** tests unitaires et compilation OK ; sur l'émulateur :
+rotation en plein remplissage, messages d'erreur (nom vide, niveau 150),
+virgule française, retour à la liste avec la nouvelle machine.
 
 ## Bilan réflexif 
 
 - Où l'IA m'a fait gagner le plus de temps :
 - Où elle m'a induite en erreur :
-- Ce que je ferais différemment :
+- Ce que je ferais différemment 
+---

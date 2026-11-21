@@ -8,9 +8,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun MachinesRoute(
+    onMachineClick: (String) -> Unit,
+    onAjouterClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: MachinesViewModel = viewModel(factory = MachinesViewModel.Factory),
-    onMachineClick: (String) -> Unit
+    viewModel: MachinesViewModel = viewModel(factory = MachinesViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -18,6 +19,7 @@ fun MachinesRoute(
         uiState = uiState,
         modifier = modifier,
         onMachineClick = onMachineClick,
+        onAjouterClick = onAjouterClick,
         onRetry = { viewModel.retry() }
     )
 }

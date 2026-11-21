@@ -28,4 +28,15 @@
     <string name="valeur_absente">--</string>
     <string name="temperature_format">%1$.1f °C</string>
     <string name="niveau_format">%1$.1f %%</string>
+
+    <!-- Écran Ajout -->
+    <string name="ajout_title">Ajouter une machine</string>
+    <string name="nom_machine_label">Nom de la machine</string>
+    <string name="seuil_temp_label">Seuil de température (°C)</string>
+    <string name="seuil_niveau_label">Seuil de niveau (%)</string>
+    <string name="enregistrer_button">Enregistrer</string>
+    <string name="ajouter_machine_fab_desc">Ajouter une machine</string>
+    <string name="error_nom_requis">Le nom de la machine est requis</string>
+    <string name="error_seuil_temp_invalide">Veuillez saisir un nombre valide</string>
+    <string name="error_seuil_niveau_invalide">Veuillez saisir un nombre valide entre 0 et 100</string>
 </resources>
