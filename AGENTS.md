@@ -52,6 +52,18 @@ Les versions sont dans `gradle/libs.versions.toml`.
 - Ne pas inventer d'API : en cas d'incertitude, le dire et renvoyer vers developer.android.com.
 - Ne pas modifier de fichiers hors de la tâche demandée, ni refactorer au passage.
 
+## Données (Room)
+- Modèle : docs/donnees.md fait foi. Aucun champ, type ou nom différent
+  sans mon accord.
+- Room 3 uniquement : androidx.room3. KSP, jamais kapt.
+- DAO : suspend ou Flow, jamais bloquant.
+- Driver : AndroidSQLiteDriver.
+- Jamais sans mon accord : allowMainThreadQueries,
+  fallbackToDestructiveMigration.
+- Entités et DAO dans data/local/.
+- L'UI ne voit que Machine, Mesure, Alerte, jamais une @Entity.
+- L'interface MachineRepository ne change pas sans mon accord.
+
 ## Fin de chaque tâche
 
 Donner la liste des fichiers modifiés, expliquer simplement ce que fait chaque fichier, et indiquer comment tester (compiler, lancer, rotation de l'écran, cas limites).
