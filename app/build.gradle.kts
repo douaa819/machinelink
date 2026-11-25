@@ -2,11 +2,13 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
-    }
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room3)
+}
 
 
 
-
+room3 { schemaDirectory("$projectDir/schemas") }
 
 android {
     namespace = "fr.paris8.machinelink"
@@ -68,4 +70,7 @@ dependencies {
 
     testImplementation(libs.kotlinx.coroutines.test)
 
+    implementation(libs.androidx.room3.runtime)
+    implementation(libs.androidx.sqlite.framework)
+    ksp(libs.androidx.room3.compiler)
 }
