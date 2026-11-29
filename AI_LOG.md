@@ -8,6 +8,8 @@
 | D | 17/11/2026 | Modèles de données + repository factice | Gemini (3.5 Flash Lite) | Aucune détectée |
 | E | 18/11/2026 | Écran Liste des machines | Gemini (3.5 Flash Lite) | Route et Screen regroupés ; ViewModel lié à une classe concrète |
 | F | 19/11/2026 | Écran Détail d'une machine | Gemini (3.5 Flash Lite) | Texte en dur, marge doublée, faux avertissement, formats en dur |
+| G | 20/11/2026 | Écran Ajout d'une machine | Gemini (3.5 Flash Lite) | Chaîne en double, statut séparé du formulaire, risque de double retour et de double clic, validation imprécise (NaN, bornes) |
+| H | 23/11/2026 | Persistance locale avec Room 3 | Gemini (3.5 Flash Lite) | `REPLACE` ajouté sans demande, tri des machines oublié, convertisseur d'enum inutile, écriture Room 2 de `databaseBuilder` |
 
 ---
 
@@ -177,6 +179,103 @@ numérique est un nom valide pour une machine ; seul un nom vide est refusé.
 **Vérifications :** tests unitaires et compilation OK ; sur l'émulateur :
 rotation en plein remplissage, messages d'erreur (nom vide, niveau 150),
 virgule française, retour à la liste avec la nouvelle machine.
+
+## Étape H : Persistance locale avec Room 3 (23/11/2026)
+
+**Objectif :** conserver machines, mesures et alertes sur le téléphone,
+pour qu'elles survivent à la fermeture de l'application, en remplaçant le
+repository factice sans modifier les écrans ni les ViewModels.
+
+**Travail fait par moi, sans IA :**
+- Rédaction du dictionnaire de données `docs/donnees.md` (3 entités,
+  champs, types, requêtes, tris), committé avant tout code.
+- Ajout de la section « Données (Room) » dans `AGENTS.md`.
+- Ajout des dépendances Room 3, SQLite et KSP dans les fichiers Gradle,
+  puis Sync.
+
+**Décisions personnelles :**
+- `@Insert` simple, sans `REPLACE`, pour qu'un conflit d'identifiant
+  provoque une erreur visible au lieu d'écraser une donnée en silence.
+- Pas de clé étrangère entre mesures et machines : l'app ne supprime pas
+  de machines, un index sur `machineId` suffit.
+- Mesures triées de la plus ancienne à la plus récente, car l'écran Détail
+  lit la dernière mesure avec `lastOrNull()`.
+- Requêtes d'insertion de mesures et d'alertes repoussées à l'étape
+  Firebase, pour ne pas écrire de code inutilisé.
+
+**Prompts clés :**
+
+H4 : entités, DAO et base
+```
+Contexte : App MachineLink (Kotlin, 100 % Compose, MVVM). Respecte
+strictement AGENTS.md. Room 3 est déjà configuré dans Gradle.
+Objectif : dans data/local/, créer exactement ce que décrit
+docs/donnees.md : MachineEntity, MesureEntity, AlerteEntity, trois DAO,
+AppDatabase (version 1, exportSchema activé).
+Contraintes : aucun champ, type ou nom différent du dictionnaire. Aucun
+fichier existant ni Gradle modifié. Pas de !!.
+Étape : reformule les tables et requêtes, propose un plan, attends ma
+validation.
+Vérification : liste chaque écart avec docs/donnees.md.
+```
+
+H5 : repository Room et branchement
+```
+Objectif : créer RoomMachineRepository qui implémente MachineRepository
+en déléguant aux DAO ; créer UNE seule instance de la base dans
+AppContainer (Room.databaseBuilder<AppDatabase> avec AndroidSQLiteDriver) ;
+analyser comment obtenir un Context sans nouvelle dépendance.
+Contraintes : MachineRepository, ViewModels et écrans inchangés ; aucun
+Gradle ; pas de allowMainThreadQueries ni fallbackToDestructiveMigration.
+Étape : analyse puis plan, pas de code avant ma validation.
+```
+
+**Accepté :**
+- Création des 3 entités, 3 DAO et `AppDatabase` dans `data/local/`.
+- `RoomMachineRepository` avec conversions entité ↔ modèle.
+- Classe `MachineLinkApplication` pour obtenir le `Context` sans
+  dépendance, et `AppContainer` conservé en `object` (justifié : les trois
+  ViewModels l'utilisent en paramètre par défaut, le changer aurait imposé
+  de les modifier).
+
+**Modifié / rejeté :**
+- `OnConflictStrategy.REPLACE` refusé : non prévu au dictionnaire.
+- `ORDER BY nom ASC` ajouté à `getMachines()`.
+- Écriture de `databaseBuilder` : le premier plan utilisait la forme
+  Room 2 (`AppDatabase::class.java`). J'ai refusé de valider, fourni
+  l'extrait du cours 6 dans le prompt et demandé un plan refait avec une
+  explication de chaque fichier. Comme Gemini n'a pas accès à mes cours,
+  c'est à moi de lui transmettre ces informations.
+- Convertisseur `TypeAlerte` : prévu par Gemini puis supprimé après
+  vérification, car Room 3 gère l'enum seul.
+
+**Erreurs de l'outil et corrections :**
+1. `REPLACE` ajouté sans demande : détecté en relisant le plan, corrigé
+   avant le code.
+2. Tri des machines oublié, alors que le plan affirmait « aucun écart » :
+   détecté en comparant le plan au dictionnaire.
+3. Convertisseur d'enum inutile : détecté en questionnant sa nécessité,
+   confirmé par le schéma exporté (`type TEXT NOT NULL`).
+4. Syntaxe Room 2 pour `databaseBuilder` : détectée en comparant avec le
+   cours, corrigée en refaisant le plan.
+5. Contradiction sur l'emplacement de `FakeMachineRepository` : vérifié
+   dans l'arborescence, il est bien dans `src/test`.
+
+**Écart repéré dans le code de l'agent (livrable du cours 6) :** le plan
+H4 déclarait « aucun écart avec docs/donnees.md » alors que le tri des
+machines et la stratégie `REPLACE` n'étaient pas conformes.
+
+**Vérifications :**
+- Schéma exporté `app/schemas/.../1.json` comparé colonne par colonne au
+  dictionnaire : types, `NOT NULL`, clés primaires et index conformes.
+- `./gradlew assembleDebug`, `test` et `lint` réussis.
+- Machine ajoutée, application fermée complètement puis rouverte : la
+  machine est toujours présente.
+- Database Inspector : ligne présente dans la table `machines`.
+- Rotation sur la Liste et le Détail sans perte.
+
+**À nettoyer plus tard :** `FauxMachineRepository` n'est plus utilisé
+depuis Room (code mort à supprimer avant la remise).
 
 ## Bilan réflexif 
 
