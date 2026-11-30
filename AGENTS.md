@@ -47,7 +47,7 @@ Les versions sont dans `gradle/libs.versions.toml`.
 - Ne jamais écrire du code avant que j'aie validé un plan.
 - Ne pas ajouter de dépendance, ne pas changer de version, ne pas modifier les fichiers Gradle sans me le dire avant.
 - Ne jamais utiliser `NavHost`, les Fragments, les layouts XML, `collectAsState()`, ni exposer un état modifiable publiquement.
-- Ne jamais écrire, lire ou afficher de secret (clé d'API, mot de passe, `google-services.json`). Ne jamais toucher à `local.properties`.
+- Ne jamais écrire, lire ou afficher de secret (clé d'API, mot de passe, `app/google-services.json`). Ne jamais toucher à `local.properties`.
 - Ne pas commiter ni pousser : je le fais moi-même.
 - Ne pas inventer d'API : en cas d'incertitude, le dire et renvoyer vers developer.android.com.
 - Ne pas modifier de fichiers hors de la tâche demandée, ni refactorer au passage.
@@ -64,6 +64,18 @@ Les versions sont dans `gradle/libs.versions.toml`.
 - L'UI ne voit que Machine, Mesure, Alerte, jamais une @Entity.
 - L'interface MachineRepository ne change pas sans mon accord.
 
+## Données distantes (Firebase)
+- Contrat : docs/firebase.md fait foi. Aucune clé ou chemin différent
+  sans mon accord.
+- Firebase Realtime Database via son SDK (pas de Retrofit).
+- Room reste la source unique de vérité : l'écran ne lit jamais Firebase
+  directement.
+- Firebase écrit dans Room via le repository ; en cas d'erreur réseau,
+  les données Room restent affichées.
+- Code Firebase dans data/remote/ uniquement.
+- Jamais lire, afficher ou citer google-services.json.
+- Toute dépendance : me dire le nom et la version avant.
+- 
 ## Fin de chaque tâche
 
 Donner la liste des fichiers modifiés, expliquer simplement ce que fait chaque fichier, et indiquer comment tester (compiler, lancer, rotation de l'écran, cas limites).

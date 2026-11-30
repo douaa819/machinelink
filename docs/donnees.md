@@ -38,6 +38,26 @@ L'interface ne voit que Machine, Mesure, Alerte (jamais les entités).
 5. Observer les alertes d'une machine, de la plus récente à la plus
    ancienne → Flow
 
-## À ajouter à l'étape Firebase
-6. Ajouter une mesure → suspend
-7. Ajouter une alerte → suspend
+## Mise à jour : synchronisation Firebase
+
+### Décision
+Firebase alimente Room (source unique de vérité). La synchro rejoue des
+données déjà reçues : les insertions de synchro ignorent ou remplacent
+les doublons. L'écran Ajout garde un @Insert simple (un conflit = erreur).
+
+### Modifications des tables
+- mesures : index UNIQUE sur (machineId, horodatage).
+- alertes : id = clé Firebase (`{secondes}_{TYPE}`), clé primaire.
+- machines : inchangée.
+
+### Requêtes ajoutées
+6. Synchroniser une mesure → suspend, ignore le doublon
+   (@Insert avec stratégie IGNORE, ou @Upsert)
+7. Synchroniser une alerte → suspend, remplace si même id (@Upsert)
+8. Mettre à jour l'état d'une machine (enLigne, vanneOuverte) → suspend
+   (@Query UPDATE ... WHERE id = :id)
+
+### Conversions depuis Firebase
+- horodatage mesure = clé Firebase (secondes) × 1000
+- horodatage alerte = `maj` (secondes) × 1000
+- enLigne = dernière `etat/maj` datant de moins de 60 s
