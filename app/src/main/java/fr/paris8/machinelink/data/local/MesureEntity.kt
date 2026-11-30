@@ -6,7 +6,10 @@ import androidx.room3.PrimaryKey
 
 @Entity(
     tableName = "mesures",
-    indices = [Index(value = ["machineId"])]
+    indices = [
+        Index(value = ["machineId"]),
+        Index(value = ["machineId", "horodatage"], unique = true),
+    ]
 )
 data class MesureEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
