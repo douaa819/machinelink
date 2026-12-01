@@ -14,4 +14,7 @@ interface MesureDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertMesureSync(mesure: MesureEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMesuresSync(mesures: List<MesureEntity>)
 }

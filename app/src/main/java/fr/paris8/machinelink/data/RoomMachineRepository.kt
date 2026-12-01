@@ -1,19 +1,140 @@
 package fr.paris8.machinelink.data
 
+import android.content.Context
+import fr.paris8.machinelink.R
 import fr.paris8.machinelink.data.local.AlerteDao
 import fr.paris8.machinelink.data.local.AlerteEntity
 import fr.paris8.machinelink.data.local.MachineDao
 import fr.paris8.machinelink.data.local.MachineEntity
 import fr.paris8.machinelink.data.local.MesureDao
 import fr.paris8.machinelink.data.local.MesureEntity
+import fr.paris8.machinelink.data.remote.FirebaseMachineDataSource
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 class RoomMachineRepository(
     private val machineDao: MachineDao,
     private val mesureDao: MesureDao,
-    private val alerteDao: AlerteDao
+    private val alerteDao: AlerteDao,
+    private val firebaseDataSource: FirebaseMachineDataSource = FirebaseMachineDataSource(),
+    private val context: Context,
+    private val scope: CoroutineScope
 ) : MachineRepository {
+
+    private val ecoutesActivesMap = ConcurrentHashMap<String, Job>()
+    private val dernieresMajSecMap = ConcurrentHashMap<String, Long>()
+
+    init {
+        scope.launch {
+            observerMachinesEtSynchroniser()
+        }
+        scope.launch {
+            observerExpirationEnLigne()
+        }
+    }
+
+    private suspend fun observerMachinesEtSynchroniser() {
+        machineDao.getMachines().collect { listeMachines ->
+            val idsActuels = listeMachines.map { it.id }.toSet()
+
+            // Arrêter l'écoute des machines qui ne sont plus dans Room
+            val idsAArreter = ecoutesActivesMap.keys.filter { it !in idsActuels }
+            for (id in idsAArreter) {
+                ecoutesActivesMap.remove(id)?.cancel()
+                dernieresMajSecMap.remove(id)
+            }
+
+            // Démarrer l'écoute pour les nouvelles machines présentes dans Room
+            for (machine in listeMachines) {
+                if (!ecoutesActivesMap.containsKey(machine.id)) {
+                    val job = scope.launch {
+                        demarrerEcouteMachine(machine.id)
+                    }
+                    ecoutesActivesMap[machine.id] = job
+                }
+            }
+        }
+    }
+
+    private fun demarrerEcouteMachine(machineId: String) {
+        scope.launch {
+            firebaseDataSource.observerEtat(machineId).collect { etat ->
+                val nowSec = System.currentTimeMillis() / 1000L
+                val diffSec = nowSec - etat.majSec
+                val enLigne = diffSec in 0..59L
+                dernieresMajSecMap[machineId] = etat.majSec
+                machineDao.updateEtatMachine(
+                    id = machineId,
+                    enLigne = enLigne,
+                    vanneOuverte = etat.vanneOuverte
+                )
+            }
+        }
+
+        scope.launch {
+            firebaseDataSource.observerMesures(machineId).collect { mesuresFirebase ->
+                val entities = mesuresFirebase.map { item ->
+                    MesureEntity(
+                        machineId = machineId,
+                        temperature = item.temperature,
+                        niveau = item.niveau,
+                        horodatage = item.secondes * 1000L
+                    )
+                }
+                mesureDao.insertMesuresSync(entities)
+            }
+        }
+
+        scope.launch {
+            firebaseDataSource.observerAlertes(machineId).collect { alertesFirebase ->
+                for (item in alertesFirebase) {
+                    val typeEnum = try {
+                        TypeAlerte.valueOf(item.typeStr)
+                    } catch (_: Exception) {
+                        null
+                    }
+
+                    val messageStr = when (typeEnum) {
+                        TypeAlerte.TEMPERATURE_HAUTE -> context.getString(R.string.alerte_temp_haute)
+                        TypeAlerte.NIVEAU_BAS -> context.getString(R.string.alerte_niveau_bas)
+                        TypeAlerte.MONTEE_RAPIDE -> context.getString(R.string.alerte_montee_rapide)
+                        null -> null
+                    }
+
+                    if (typeEnum != null && messageStr != null) {
+                        alerteDao.upsertAlerteSync(
+                            AlerteEntity(
+                                id = item.id,
+                                machineId = machineId,
+                                type = typeEnum,
+                                message = messageStr,
+                                horodatage = item.majSec * 1000L
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun observerExpirationEnLigne() {
+        while (scope.isActive) {
+            delay(15_000L)
+            val nowSec = System.currentTimeMillis() / 1000L
+            for ((machineId, majSec) in dernieresMajSecMap) {
+                val diffSec = nowSec - majSec
+                if (diffSec >= 60L) {
+                    machineDao.updateEnLigne(machineId, false)
+                }
+            }
+        }
+    }
 
     override fun getMachines(): Flow<List<Machine>> {
         return machineDao.getMachines().map { entities ->

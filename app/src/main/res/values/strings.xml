@@ -19,6 +19,9 @@
     <string name="vanne_fermee">Fermée</string>
     <string name="alertes_title">Alertes actives</string>
     <string name="no_alertes">Aucune alerte active</string>
+    <string name="alerte_temp_haute">Température trop haute</string>
+    <string name="alerte_niveau_bas">Niveau trop bas</string>
+    <string name="alerte_montee_rapide">Montée rapide de température</string>
     <string name="historique_title">Historique des mesures</string>
     <string name="no_mesures">Aucune mesure enregistrée</string>
     <string name="chart_title">Évolution de la température</string>

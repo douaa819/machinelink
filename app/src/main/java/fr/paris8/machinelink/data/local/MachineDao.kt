@@ -19,4 +19,7 @@ interface MachineDao {
 
     @Query("UPDATE machines SET enLigne = :enLigne, vanneOuverte = :vanneOuverte WHERE id = :id")
     suspend fun updateEtatMachine(id: String, enLigne: Boolean, vanneOuverte: Boolean)
+
+    @Query("UPDATE machines SET enLigne = :enLigne WHERE id = :id")
+    suspend fun updateEnLigne(id: String, enLigne: Boolean)
 }
