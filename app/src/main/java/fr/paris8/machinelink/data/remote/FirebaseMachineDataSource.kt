@@ -7,6 +7,9 @@ import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 
 data class EtatFirebase(
     val majSec: Long,
@@ -111,5 +114,26 @@ class FirebaseMachineDataSource(
         }
         ref.addValueEventListener(listener)
         awaitClose { ref.removeEventListener(listener) }
+    }
+
+    suspend fun ecrireSeuils(machineId: String, tempMax: Double, niveauBas: Double): Boolean {
+        return try {
+            withTimeoutOrNull(5_000L) {
+                suspendCancellableCoroutine<Boolean> { continuation ->
+                    val ref = database.getReference("machines").child(machineId).child("seuils")
+                    val map = mapOf(
+                        "tempMax" to tempMax,
+                        "niveauBas" to niveauBas
+                    )
+                    ref.setValue(map).addOnCompleteListener { task ->
+                        if (continuation.isActive) {
+                            continuation.resume(task.isSuccessful)
+                        }
+                    }
+                }
+            } ?: false
+        } catch (_: Exception) {
+            false
+        }
     }
 }

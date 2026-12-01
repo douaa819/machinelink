@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 class AjoutViewModel(
     private val repository: MachineRepository
@@ -22,6 +21,15 @@ class AjoutViewModel(
 
     private val _uiState = MutableStateFlow(AjoutUiState())
     val uiState: StateFlow<AjoutUiState> = _uiState.asStateFlow()
+
+    fun onIdChanged(id: String) {
+        _uiState.update { current ->
+            current.copy(
+                id = id,
+                idError = null
+            )
+        }
+    }
 
     fun onNomChanged(nom: String) {
         _uiState.update { current ->
@@ -49,14 +57,24 @@ class AjoutViewModel(
             )
         }
     }
-    // 1. VÉRIFICATION DU STATUT COURANT :
-    // Si un enregistrement est DÉJÀ en cours ou DÉJÀ réussi, on IGNORE immédiatement le clic
+
     fun enregistrerMachine() {
         val current = _uiState.value
-        if (current.statut is StatutEnregistrement.Enregistrement || current.statut is StatutEnregistrement.Succes) {
+        if (current.statut is StatutEnregistrement.Enregistrement ||
+            current.statut is StatutEnregistrement.Succes ||
+            current.statut is StatutEnregistrement.SuccesAvecAvertissement
+        ) {
             return
         }
-        // Validation des champs
+
+        val idTrimmed = current.id.trim()
+        val idError = when {
+            idTrimmed.isEmpty() -> R.string.error_id_requis
+            idTrimmed.length > 30 -> R.string.error_id_trop_long
+            !idTrimmed.matches(Regex("^[a-z0-9-]+$")) -> R.string.error_id_invalide
+            else -> null
+        }
+
         val nomTrimmed = current.nom.trim()
         val nomError = if (nomTrimmed.isEmpty()) {
             R.string.error_nom_requis
@@ -78,9 +96,10 @@ class AjoutViewModel(
             null
         }
 
-        if (nomError != null || tempError != null || niveauError != null) {
+        if (idError != null || nomError != null || tempError != null || niveauError != null || tempParsed == null || niveauParsed == null) {
             _uiState.update {
                 it.copy(
+                    idError = idError,
                     nomError = nomError,
                     seuilTemperatureError = tempError,
                     seuilNiveauError = niveauError
@@ -88,25 +107,50 @@ class AjoutViewModel(
             }
             return
         }
-        // 2. PASSAGE DE L'ÉTAT À "ENREGISTREMENT" :
-        _uiState.update { it.copy(statut = StatutEnregistrement.Enregistrement) }
 
-        // 3. LANCEMENT DE L'AJOUT
         viewModelScope.launch {
+            if (repository.existeMachine(idTrimmed)) {
+                _uiState.update { it.copy(idError = R.string.error_id_doublon) }
+                return@launch
+            }
+
+            _uiState.update { it.copy(statut = StatutEnregistrement.Enregistrement) }
+
             try {
                 val machine = Machine(
-                    id = UUID.randomUUID().toString(),
+                    id = idTrimmed,
                     nom = nomTrimmed,
-                    seuilTemperature = tempParsed!!,
-                    seuilNiveau = niveauParsed!!,
+                    seuilTemperature = tempParsed,
+                    seuilNiveau = niveauParsed,
                     enLigne = false,
                     vanneOuverte = false
                 )
-                repository.ajouterMachine(machine)
-                _uiState.update { it.copy(statut = StatutEnregistrement.Succes) }
+                val firebaseOk = repository.ajouterMachine(machine)
+                if (firebaseOk) {
+                    _uiState.update { it.copy(statut = StatutEnregistrement.Succes) }
+                } else {
+                    _uiState.update {
+                        it.copy(statut = StatutEnregistrement.SuccesAvecAvertissement(R.string.avertissement_firebase))
+                    }
+                }
             } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(statut = StatutEnregistrement.Error(e.message ?: "Erreur lors de l'enregistrement"))
+                val isConstraint = e is android.database.sqlite.SQLiteConstraintException ||
+                        e.message?.contains("UNIQUE", ignoreCase = true) == true ||
+                        e.message?.contains("PRIMARY KEY", ignoreCase = true) == true ||
+                        e.message?.contains("1555", ignoreCase = true) == true ||
+                        e.message?.contains("2067", ignoreCase = true) == true
+
+                if (isConstraint) {
+                    _uiState.update {
+                        it.copy(
+                            idError = R.string.error_id_doublon,
+                            statut = StatutEnregistrement.Saisie
+                        )
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(statut = StatutEnregistrement.Error(e.message ?: "Erreur lors de l'enregistrement"))
+                    }
                 }
             }
         }

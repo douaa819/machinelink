@@ -20,15 +20,11 @@ fun AjoutRoute(
         if (uiState.statut is StatutEnregistrement.Succes) {
             onSuccess()
         }
-    } //En Jetpack Compose, LaunchedEffect ne s'exécute qu'une seule fois au moment précis où uiState.
-    // statut bascule vers Succes. Même si Compose recompose l'écran plusieurs fois pour des raisons d'affichage,
-     // onSuccess() ne sera pas ré-exécuté.
-    //Le dépilation de l'écran par Navigation 3 : Le callback onSuccess() exécute backStack.remove(key).
-    // Dès cet appel, Navigation 3 retire immédiatement la clé Ajout de la pile d'écrans. Le composable AjoutRoute est détruit,
-    // ce qui empêche définitivement tout second retour.
+    }
 
     AjoutScreen(
         uiState = uiState,
+        onIdChanged = { viewModel.onIdChanged(it) },
         onNomChanged = { viewModel.onNomChanged(it) },
         onSeuilTemperatureChanged = { viewModel.onSeuilTemperatureChanged(it) },
         onSeuilNiveauChanged = { viewModel.onSeuilNiveauChanged(it) },

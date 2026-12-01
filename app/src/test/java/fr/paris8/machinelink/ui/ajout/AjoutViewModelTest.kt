@@ -40,8 +40,75 @@ class AjoutViewModelTest {
     }
 
     @Test
+    fun idVide_afficheErreurEtNAjoutePas() = runTest {
+        val viewModel = AjoutViewModel(testRepository)
+        viewModel.onIdChanged("   ")
+        viewModel.onNomChanged("Cuve A")
+        viewModel.onSeuilTemperatureChanged("25.0")
+        viewModel.onSeuilNiveauChanged("50.0")
+
+        viewModel.enregistrerMachine()
+        advanceUntilIdle()
+
+        assertEquals(R.string.error_id_requis, viewModel.uiState.value.idError)
+        assertNull(viewModel.uiState.value.nomError)
+        assertNull(viewModel.uiState.value.seuilTemperatureError)
+        assertNull(viewModel.uiState.value.seuilNiveauError)
+        assertTrue(testRepository.addedMachines.isEmpty())
+    }
+
+    @Test
+    fun idAvecCaracteresInterdits_afficheErreur() = runTest {
+        val viewModel = AjoutViewModel(testRepository)
+        viewModel.onIdChanged("Cuve_1!")
+        viewModel.onNomChanged("Cuve A")
+        viewModel.onSeuilTemperatureChanged("25.0")
+        viewModel.onSeuilNiveauChanged("50.0")
+
+        viewModel.enregistrerMachine()
+        advanceUntilIdle()
+
+        assertEquals(R.string.error_id_invalide, viewModel.uiState.value.idError)
+        assertTrue(testRepository.addedMachines.isEmpty())
+    }
+
+    @Test
+    fun idTropLong_afficheErreur() = runTest {
+        val viewModel = AjoutViewModel(testRepository)
+        viewModel.onIdChanged("a".repeat(31))
+        viewModel.onNomChanged("Cuve A")
+        viewModel.onSeuilTemperatureChanged("25.0")
+        viewModel.onSeuilNiveauChanged("50.0")
+
+        viewModel.enregistrerMachine()
+        advanceUntilIdle()
+
+        assertEquals(R.string.error_id_trop_long, viewModel.uiState.value.idError)
+        assertTrue(testRepository.addedMachines.isEmpty())
+    }
+
+    @Test
+    fun idDoublon_afficheErreurEtNAjoutePas() = runTest {
+        testRepository.addedMachines.add(
+            Machine("cuve1", "Cuve Existante", 20.0, 10.0, false, false)
+        )
+        val viewModel = AjoutViewModel(testRepository)
+        viewModel.onIdChanged("cuve1")
+        viewModel.onNomChanged("Nouvelle Cuve")
+        viewModel.onSeuilTemperatureChanged("25.0")
+        viewModel.onSeuilNiveauChanged("50.0")
+
+        viewModel.enregistrerMachine()
+        advanceUntilIdle()
+
+        assertEquals(R.string.error_id_doublon, viewModel.uiState.value.idError)
+        assertEquals(1, testRepository.addedMachines.size)
+    }
+
+    @Test
     fun nomVide_afficheErreurEtNAjoutePas() = runTest {
         val viewModel = AjoutViewModel(testRepository)
+        viewModel.onIdChanged("cuve1")
         viewModel.onNomChanged("   ")
         viewModel.onSeuilTemperatureChanged("25.0")
         viewModel.onSeuilNiveauChanged("50.0")
@@ -50,6 +117,7 @@ class AjoutViewModelTest {
         advanceUntilIdle()
 
         assertEquals(R.string.error_nom_requis, viewModel.uiState.value.nomError)
+        assertNull(viewModel.uiState.value.idError)
         assertNull(viewModel.uiState.value.seuilTemperatureError)
         assertNull(viewModel.uiState.value.seuilNiveauError)
         assertTrue(testRepository.addedMachines.isEmpty())
@@ -58,6 +126,7 @@ class AjoutViewModelTest {
     @Test
     fun seuilTemperatureInvalide_afficheErreur() = runTest {
         val viewModel = AjoutViewModel(testRepository)
+        viewModel.onIdChanged("cuve1")
         viewModel.onNomChanged("Cuve A")
         viewModel.onSeuilTemperatureChanged("abc")
         viewModel.onSeuilNiveauChanged("50.0")
@@ -73,6 +142,7 @@ class AjoutViewModelTest {
     @Test
     fun seuilNiveauHorsLimites_afficheErreur() = runTest {
         val viewModel = AjoutViewModel(testRepository)
+        viewModel.onIdChanged("cuve1")
         viewModel.onNomChanged("Cuve A")
         viewModel.onSeuilTemperatureChanged("25.0")
         viewModel.onSeuilNiveauChanged("150.0")
@@ -88,6 +158,7 @@ class AjoutViewModelTest {
     @Test
     fun casValideAvecVirguleFrancaise_ajouteMachineEtStatutSucces() = runTest {
         val viewModel = AjoutViewModel(testRepository)
+        viewModel.onIdChanged("  cuve-1  ")
         viewModel.onNomChanged("  Cuve Fermentation C  ")
         viewModel.onSeuilTemperatureChanged("22,5")
         viewModel.onSeuilNiveauChanged("80,0")
@@ -97,13 +168,14 @@ class AjoutViewModelTest {
 
         val state = viewModel.uiState.value
         assertEquals(StatutEnregistrement.Succes, state.statut)
+        assertNull(state.idError)
         assertNull(state.nomError)
         assertNull(state.seuilTemperatureError)
         assertNull(state.seuilNiveauError)
 
         assertEquals(1, testRepository.addedMachines.size)
         val addedMachine = testRepository.addedMachines.first()
-        assertTrue(addedMachine.id.isNotEmpty())
+        assertEquals("cuve-1", addedMachine.id)
         assertEquals("Cuve Fermentation C", addedMachine.nom)
         assertEquals(22.5, addedMachine.seuilTemperature, 0.001)
         assertEquals(80.0, addedMachine.seuilNiveau, 0.001)
@@ -111,16 +183,43 @@ class AjoutViewModelTest {
         assertFalse(addedMachine.vanneOuverte)
     }
 
+    @Test
+    fun echecFirebase_statutSuccesAvecAvertissement() = runTest {
+        testRepository.firebaseSuccess = false
+        val viewModel = AjoutViewModel(testRepository)
+        viewModel.onIdChanged("cuve2")
+        viewModel.onNomChanged("Cuve B")
+        viewModel.onSeuilTemperatureChanged("25.0")
+        viewModel.onSeuilNiveauChanged("50.0")
+
+        viewModel.enregistrerMachine()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(
+            StatutEnregistrement.SuccesAvecAvertissement(R.string.avertissement_firebase),
+            state.statut
+        )
+        assertEquals(1, testRepository.addedMachines.size)
+        assertEquals("cuve2", testRepository.addedMachines.first().id)
+    }
+
     private class LocalTestMachineRepository : MachineRepository {
         val addedMachines = mutableListOf<Machine>()
+        var firebaseSuccess = true
 
         override fun getMachines(): Flow<List<Machine>> = flowOf(addedMachines)
-        override fun getMachine(id: String): Flow<Machine?> = flowOf(null)
+        override fun getMachine(id: String): Flow<Machine?> = flowOf(addedMachines.find { it.id == id })
         override fun getMesures(machineId: String): Flow<List<Mesure>> = flowOf(emptyList())
         override fun getAlertes(machineId: String): Flow<List<Alerte>> = flowOf(emptyList())
 
-        override suspend fun ajouterMachine(machine: Machine) {
+        override suspend fun existeMachine(id: String): Boolean {
+            return addedMachines.any { it.id == id }
+        }
+
+        override suspend fun ajouterMachine(machine: Machine): Boolean {
             addedMachines.add(machine)
+            return firebaseSuccess
         }
     }
 }

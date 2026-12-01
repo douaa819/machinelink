@@ -70,8 +70,13 @@ class FauxMachineRepository : MachineRepository {
         return alertesMap.map { map -> map[machineId] ?: emptyList() }
     }
 
-    override suspend fun ajouterMachine(machine: Machine) {
+    override suspend fun existeMachine(id: String): Boolean {
+        return machinesFlow.value.any { it.id == id }
+    }
+
+    override suspend fun ajouterMachine(machine: Machine): Boolean {
         val current = machinesFlow.value
         machinesFlow.value = current + machine
+        return true
     }
 }

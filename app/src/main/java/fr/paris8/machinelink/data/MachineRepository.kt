@@ -7,5 +7,6 @@ interface MachineRepository {
     fun getMachine(id: String): Flow<Machine?>
     fun getMesures(machineId: String): Flow<List<Mesure>>
     fun getAlertes(machineId: String): Flow<List<Alerte>>
-    suspend fun ajouterMachine(machine: Machine)
+    suspend fun existeMachine(id: String): Boolean
+    suspend fun ajouterMachine(machine: Machine): Boolean
 }

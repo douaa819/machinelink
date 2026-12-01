@@ -25,7 +25,9 @@ class FakeMachineRepository : MachineRepository {
 
     override fun getAlertes(machineId: String): Flow<List<Alerte>> = flowOf(emptyList())
 
-    override suspend fun ajouterMachine(machine: Machine) {
-        // no-op pour le test
+    override suspend fun existeMachine(id: String): Boolean = false
+
+    override suspend fun ajouterMachine(machine: Machine): Boolean {
+        return true
     }
 }

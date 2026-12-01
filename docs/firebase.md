@@ -12,7 +12,7 @@
 ## Chemins lus
 | Chemin | Utilisation |
 |---|---|
-| machines/{id}/etat/* | valeur courante, vanneOuverte, enLigne (maj < 60 s) |
+| machines/{id}/etat/* | valeur courante, vanneOuverte, enLigne = message reçu dans les 20 dernières secondes |
 | machines/{id}/mesures/{secondes} : temperature, niveau | Mesure (horodatage = clé × 1000) |
 | machines/{id}/journalAlertes/{secondes}_{TYPE} : type, maj | Alerte (id = clé) |
 

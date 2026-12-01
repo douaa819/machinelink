@@ -14,6 +14,9 @@ interface MachineDao {
     @Query("SELECT * FROM machines WHERE id = :id")
     fun getMachine(id: String): Flow<MachineEntity?>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM machines WHERE id = :id)")
+    suspend fun existeMachine(id: String): Boolean
+
     @Insert
     suspend fun insertMachine(machine: MachineEntity)
 

@@ -51,9 +51,9 @@ class DetailTestMachineRepository : MachineRepository {
         )
     }
 
-    override suspend fun ajouterMachine(machine: Machine) {
-        // no-op
-    }
+    override suspend fun existeMachine(id: String): Boolean = false
+
+    override suspend fun ajouterMachine(machine: Machine): Boolean = true
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

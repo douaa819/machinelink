@@ -16,19 +16,37 @@ import fr.paris8.machinelink.R
 
 @Composable
 fun AjoutForm(
+    id: String,
     nom: String,
     seuilTemperature: String,
     seuilNiveau: String,
+    idError: Int?,
     nomError: Int?,
     seuilTemperatureError: Int?,
     seuilNiveauError: Int?,
     enabled: Boolean,
+    onIdChanged: (String) -> Unit,
     onNomChanged: (String) -> Unit,
     onSeuilTemperatureChanged: (String) -> Unit,
     onSeuilNiveauChanged: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = id,
+            onValueChange = onIdChanged,
+            label = { Text(text = stringResource(id = R.string.id_machine_label)) },
+            isError = idError != null,
+            supportingText = idError?.let {
+                { Text(text = stringResource(id = it)) }
+            },
+            singleLine = true,
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         OutlinedTextField(
             value = nom,
             onValueChange = onNomChanged,

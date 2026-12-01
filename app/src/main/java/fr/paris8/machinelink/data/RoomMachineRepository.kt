@@ -1,6 +1,6 @@
 package fr.paris8.machinelink.data
 
-import android.content.Context
+ import android.content.Context
 import fr.paris8.machinelink.R
 import fr.paris8.machinelink.data.local.AlerteDao
 import fr.paris8.machinelink.data.local.AlerteEntity
@@ -28,7 +28,7 @@ class RoomMachineRepository(
 ) : MachineRepository {
 
     private val ecoutesActivesMap = ConcurrentHashMap<String, Job>()
-    private val dernieresMajSecMap = ConcurrentHashMap<String, Long>()
+    private val dernieresReceptionsMsMap = ConcurrentHashMap<String, Long>()
 
     init {
         scope.launch {
@@ -47,7 +47,7 @@ class RoomMachineRepository(
             val idsAArreter = ecoutesActivesMap.keys.filter { it !in idsActuels }
             for (id in idsAArreter) {
                 ecoutesActivesMap.remove(id)?.cancel()
-                dernieresMajSecMap.remove(id)
+                dernieresReceptionsMsMap.remove(id)
             }
 
             // Démarrer l'écoute pour les nouvelles machines présentes dans Room
@@ -65,13 +65,10 @@ class RoomMachineRepository(
     private fun demarrerEcouteMachine(machineId: String) {
         scope.launch {
             firebaseDataSource.observerEtat(machineId).collect { etat ->
-                val nowSec = System.currentTimeMillis() / 1000L
-                val diffSec = nowSec - etat.majSec
-                val enLigne = diffSec in 0..59L
-                dernieresMajSecMap[machineId] = etat.majSec
+                dernieresReceptionsMsMap[machineId] = System.currentTimeMillis()
                 machineDao.updateEtatMachine(
                     id = machineId,
-                    enLigne = enLigne,
+                    enLigne = true,
                     vanneOuverte = etat.vanneOuverte
                 )
             }
@@ -126,10 +123,10 @@ class RoomMachineRepository(
     private suspend fun observerExpirationEnLigne() {
         while (scope.isActive) {
             delay(15_000L)
-            val nowSec = System.currentTimeMillis() / 1000L
-            for ((machineId, majSec) in dernieresMajSecMap) {
-                val diffSec = nowSec - majSec
-                if (diffSec >= 60L) {
+            val nowMs = System.currentTimeMillis()
+            for (machineId in ecoutesActivesMap.keys) {
+                val lastMs = dernieresReceptionsMsMap[machineId]
+                if (lastMs == null || (nowMs - lastMs >= 60_000L)) {
                     machineDao.updateEnLigne(machineId, false)
                 }
             }
@@ -160,8 +157,17 @@ class RoomMachineRepository(
         }
     }
 
-    override suspend fun ajouterMachine(machine: Machine) {
+    override suspend fun existeMachine(id: String): Boolean {
+        return machineDao.existeMachine(id)
+    }
+
+    override suspend fun ajouterMachine(machine: Machine): Boolean {
         machineDao.insertMachine(machine.toEntity())
+        return firebaseDataSource.ecrireSeuils(
+            machineId = machine.id,
+            tempMax = machine.seuilTemperature,
+            niveauBas = machine.seuilNiveau
+        )
     }
 
     private fun MachineEntity.toDomain(): Machine = Machine(
