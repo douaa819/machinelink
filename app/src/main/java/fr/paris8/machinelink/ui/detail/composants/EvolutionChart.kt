@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -19,16 +21,27 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import fr.paris8.machinelink.R
 import fr.paris8.machinelink.data.Mesure
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun EvolutionChart(
+    title: String,
+    unit: String,
     mesures: List<Mesure>,
+    valueSelector: (Mesure) -> Double,
     modifier: Modifier = Modifier
 ) {
     val contentDesc = stringResource(id = R.string.chart_content_description)
+    val textMeasurer = rememberTextMeasurer()
+    val textColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val textStyle = MaterialTheme.typography.bodySmall
 
     Card(
         modifier = modifier
@@ -42,7 +55,7 @@ fun EvolutionChart(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = stringResource(id = R.string.chart_title),
+                text = title,
                 style = MaterialTheme.typography.titleMedium
             )
 
@@ -64,59 +77,109 @@ fun EvolutionChart(
                 val gridColor = MaterialTheme.colorScheme.outlineVariant
                 val pointColor = MaterialTheme.colorScheme.primary
 
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
+                val values = mesures.map(valueSelector)
+                val rawMin = values.minOrNull() ?: 0.0
+                val rawMax = values.maxOrNull() ?: 1.0
+                val margin = if (rawMax - rawMin == 0.0) 1.0 else (rawMax - rawMin) * 0.1
+                val minValue = rawMin - margin
+                val maxValue = rawMax + margin
+                val rangeValue = if (maxValue - minValue == 0.0) 1.0 else maxValue - minValue
+
+                val minTime = mesures.minOf { it.horodatage }
+                val maxTime = mesures.maxOf { it.horodatage }
+                val timeRange = if (maxTime == minTime) 1L else maxTime - minTime
+
+                val dateFormat = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
+                val startTimeStr = dateFormat.format(Date(minTime))
+                val endTimeStr = dateFormat.format(Date(maxTime))
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    val width = size.width
-                    val height = size.height
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(180.dp)
+                    ) {
+                        val width = size.width
+                        val height = size.height - 24.dp.toPx()
 
-                    val minTemp = mesures.minOf { it.temperature }.let { if (it > 0) it * 0.9 else it - 2.0 }
-                    val maxTemp = mesures.maxOf { it.temperature }.let { if (it > 0) it * 1.1 else it + 2.0 }
-                    val rangeTemp = if (maxTemp - minTemp == 0.0) 1.0 else maxTemp - minTemp
+                        // Grid lines (max, mid, min)
+                        val steps = 2
+                        for (i in 0..steps) {
+                            val y = i * (height / steps)
+                            drawLine(
+                                color = gridColor,
+                                start = Offset(65.dp.toPx(), y),
+                                end = Offset(width, y),
+                                strokeWidth = 1.dp.toPx()
+                            )
+                            val labelValue = maxValue - (i * (rangeValue / steps))
+                            val labelText = String.format(Locale.getDefault(), "%.1f %s", labelValue, unit)
+                            drawText(
+                                textMeasurer = textMeasurer,
+                                text = labelText,
+                                style = textStyle.copy(color = textColor),
+                                topLeft = Offset(0f, y - 8.dp.toPx())
+                            )
+                        }
 
-                    // Grid lines
-                    val steps = 4
-                    for (i in 0..steps) {
-                        val y = height - (i * (height / steps))
-                        drawLine(
-                            color = gridColor,
-                            start = Offset(0f, y),
-                            end = Offset(width, y),
-                            strokeWidth = 1.dp.toPx()
+                        val chartLeft = 65.dp.toPx()
+                        val chartWidth = width - chartLeft
+
+                        val path = Path()
+                        val points = mutableListOf<Offset>()
+
+                        mesures.forEachIndexed { _, mesure ->
+                            val time = mesure.horodatage
+                            val normalizedX = ((time - minTime).toFloat() / timeRange.toFloat()).coerceIn(0f, 1f)
+                            val x = chartLeft + (normalizedX * chartWidth)
+
+                            val value = valueSelector(mesure)
+                            val normalizedY = ((value - minValue) / rangeValue).toFloat().coerceIn(0f, 1f)
+                            val y = height - (normalizedY * height)
+
+                            val point = Offset(x, y)
+                            points.add(point)
+
+                            if (points.size == 1) {
+                                path.moveTo(x, y)
+                            } else {
+                                path.lineTo(x, y)
+                            }
+                        }
+
+                        drawPath(
+                            path = path,
+                            color = lineColor,
+                            style = Stroke(width = 2.5.dp.toPx())
                         )
-                    }
 
-                    // Temperature curve
-                    val path = Path()
-                    val points = mutableListOf<Offset>()
-
-                    mesures.forEachIndexed { index, mesure ->
-                        val x = index * (width / (mesures.size - 1))
-                        val normalizedY = ((mesure.temperature - minTemp) / rangeTemp).toFloat()
-                        val y = height - (normalizedY * height)
-                        val point = Offset(x, y)
-                        points.add(point)
-
-                        if (index == 0) {
-                            path.moveTo(x, y)
-                        } else {
-                            path.lineTo(x, y)
+                        points.forEach { point ->
+                            drawCircle(
+                                color = pointColor,
+                                radius = 4.dp.toPx(),
+                                center = point
+                            )
                         }
                     }
 
-                    drawPath(
-                        path = path,
-                        color = lineColor,
-                        style = Stroke(width = 3.dp.toPx())
-                    )
-
-                    points.forEach { point ->
-                        drawCircle(
-                            color = pointColor,
-                            radius = 5.dp.toPx(),
-                            center = point
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 65.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = startTimeStr,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = endTimeStr,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

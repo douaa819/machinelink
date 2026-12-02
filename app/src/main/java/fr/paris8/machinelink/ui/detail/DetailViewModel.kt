@@ -16,39 +16,82 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 
+data class DetailViewStateHolder(
+    val periode: PeriodeMesure,
+    val alertesCount: Int,
+    val mesuresCount: Int
+)
+
 class DetailViewModel(
     private val machineId: String,
     private val repository: MachineRepository
 ) : ViewModel() {
 
+    private val selectedPeriode = MutableStateFlow(PeriodeMesure.UNE_HEURE)
+    private val alertesVisibleCount = MutableStateFlow(5)
+    private val mesuresVisibleCount = MutableStateFlow(5)
     private val refreshTrigger = MutableStateFlow(0)
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val uiState: StateFlow<DetailUiState> = refreshTrigger
-        .flatMapLatest {
-            combine(
-                repository.getMachine(machineId),
-                repository.getMesures(machineId),
-                repository.getAlertes(machineId)
-            ) { machine, mesures, alertes ->
-                if (machine == null) {
-                    DetailUiState.NotFound
-                } else {
-                    DetailUiState.Success(
-                        machine = machine,
-                        mesures = mesures,
-                        alertes = alertes
-                    )
-                }
-            }.catch { throwable ->
-                emit(DetailUiState.Error(throwable.message ?: "Erreur inconnue"))
-            }
+    val uiState: StateFlow<DetailUiState> = combine(
+        selectedPeriode,
+        alertesVisibleCount,
+        mesuresVisibleCount,
+        refreshTrigger
+    ) { periode, alertesCount, mesuresCount, _ ->
+        DetailViewStateHolder(periode, alertesCount, mesuresCount)
+    }.flatMapLatest { holder ->
+        val depuis = when (holder.periode) {
+            PeriodeMesure.UNE_HEURE -> System.currentTimeMillis() - 3600_000L
+            PeriodeMesure.VINGT_QUATRE_HEURES -> System.currentTimeMillis() - 24 * 3600_000L
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = DetailUiState.Loading
-        )
+        combine(
+            repository.getMachine(machineId),
+            repository.getMesures(machineId, depuis),
+            repository.getAlertes(machineId),
+            repository.getHistoriqueMesures(machineId)
+        ) { machine, mesures, alertes, historique ->
+            if (machine == null) {
+                DetailUiState.NotFound
+            } else {
+                DetailUiState.Success(
+                    machine = machine,
+                    mesures = mesures,
+                    historiqueMesures = historique,
+                    alertes = alertes,
+                    periode = holder.periode,
+                    alertesVisibleCount = holder.alertesCount,
+                    mesuresVisibleCount = holder.mesuresCount
+                )
+            }
+        }.catch { throwable ->
+            emit(DetailUiState.Error(throwable.message ?: "Erreur inconnue"))
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = DetailUiState.Loading
+    )
+
+    fun setPeriode(periode: PeriodeMesure) {
+        selectedPeriode.value = periode
+    }
+
+    fun voirPlusAlertes() {
+        alertesVisibleCount.value += 5
+    }
+
+    fun voirMoinsAlertes() {
+        alertesVisibleCount.value = maxOf(5, alertesVisibleCount.value - 5)
+    }
+
+    fun voirPlusMesures() {
+        mesuresVisibleCount.value += 5
+    }
+
+    fun voirMoinsMesures() {
+        mesuresVisibleCount.value = maxOf(5, mesuresVisibleCount.value - 5)
+    }
 
     fun retry() {
         refreshTrigger.value += 1

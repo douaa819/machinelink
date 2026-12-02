@@ -210,7 +210,8 @@ class AjoutViewModelTest {
 
         override fun getMachines(): Flow<List<Machine>> = flowOf(addedMachines)
         override fun getMachine(id: String): Flow<Machine?> = flowOf(addedMachines.find { it.id == id })
-        override fun getMesures(machineId: String): Flow<List<Mesure>> = flowOf(emptyList())
+        override fun getMesures(machineId: String, depuis: Long): Flow<List<Mesure>> = flowOf(emptyList())
+        override fun getHistoriqueMesures(machineId: String): Flow<List<Mesure>> = flowOf(emptyList())
         override fun getAlertes(machineId: String): Flow<List<Alerte>> = flowOf(emptyList())
 
         override suspend fun existeMachine(id: String): Boolean {

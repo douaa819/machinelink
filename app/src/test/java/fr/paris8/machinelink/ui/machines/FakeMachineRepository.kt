@@ -21,7 +21,8 @@ class FakeMachineRepository : MachineRepository {
 
     override fun getMachine(id: String): Flow<Machine?> = flowOf(null)
 
-    override fun getMesures(machineId: String): Flow<List<Mesure>> = flowOf(emptyList())
+    override fun getMesures(machineId: String, depuis: Long): Flow<List<Mesure>> = flowOf(emptyList())
+    override fun getHistoriqueMesures(machineId: String): Flow<List<Mesure>> = flowOf(emptyList())
 
     override fun getAlertes(machineId: String): Flow<List<Alerte>> = flowOf(emptyList())
 

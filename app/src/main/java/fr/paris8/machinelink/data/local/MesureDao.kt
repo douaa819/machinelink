@@ -9,8 +9,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MesureDao {
 
-    @Query("SELECT * FROM mesures WHERE machineId = :machineId ORDER BY horodatage ASC")
-    fun getMesures(machineId: String): Flow<List<MesureEntity>>
+    @Query("SELECT * FROM mesures WHERE machineId = :machineId AND horodatage >= :depuis ORDER BY horodatage ASC")
+    fun getMesures(machineId: String, depuis: Long): Flow<List<MesureEntity>>
+
+    @Query("SELECT * FROM mesures WHERE machineId = :machineId ORDER BY horodatage DESC LIMIT 100")
+    fun getHistoriqueMesures(machineId: String): Flow<List<MesureEntity>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertMesureSync(mesure: MesureEntity)

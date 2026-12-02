@@ -194,8 +194,14 @@ class RoomMachineRepository(
         }
     }
 
-    override fun getMesures(machineId: String): Flow<List<Mesure>> {
-        return mesureDao.getMesures(machineId).map { entities ->
+    override fun getMesures(machineId: String, depuis: Long): Flow<List<Mesure>> {
+        return mesureDao.getMesures(machineId, depuis).map { entities ->
+            entities.map { it.toDomain() }
+        }
+    }
+
+    override fun getHistoriqueMesures(machineId: String): Flow<List<Mesure>> {
+        return mesureDao.getHistoriqueMesures(machineId).map { entities ->
             entities.map { it.toDomain() }
         }
     }

@@ -26,6 +26,7 @@ class DetailTestMachineRepository : MachineRepository {
 
     var machineResult: Result<Machine?> = Result.success(null)
     var mesuresResult: Result<List<Mesure>> = Result.success(emptyList())
+    var historiqueMesuresResult: Result<List<Mesure>> = Result.success(emptyList())
     var alertesResult: Result<List<Alerte>> = Result.success(emptyList())
 
     override fun getMachines(): Flow<List<Machine>> = flow { emit(emptyList()) }
@@ -37,9 +38,16 @@ class DetailTestMachineRepository : MachineRepository {
         )
     }
 
-    override fun getMesures(machineId: String): Flow<List<Mesure>> = flow {
+    override fun getMesures(machineId: String, depuis: Long): Flow<List<Mesure>> = flow {
         mesuresResult.fold(
-            onSuccess = { emit(it) },
+            onSuccess = { emit(it.filter { m -> m.horodatage >= depuis }) },
+            onFailure = { throw it }
+        )
+    }
+
+    override fun getHistoriqueMesures(machineId: String): Flow<List<Mesure>> = flow {
+        historiqueMesuresResult.fold(
+            onSuccess = { emit(it.sortedByDescending { m -> m.horodatage }.take(100)) },
             onFailure = { throw it }
         )
     }
@@ -82,11 +90,13 @@ class DetailViewModelTest {
     @Test
     fun successStateWhenMachineExists() = runTest {
         val machine = Machine("1", "Cuve A", 25.0, 10.0, true, false)
-        val mesure = Mesure("1", 22.5, 85.0, 1000L)
-        val alerte = Alerte("a1", "1", TypeAlerte.TEMPERATURE_HAUTE, "Alerte test", 1000L)
+        val now = System.currentTimeMillis()
+        val mesure = Mesure("1", 22.5, 85.0, now)
+        val alerte = Alerte("a1", "1", TypeAlerte.TEMPERATURE_HAUTE, "Alerte test", now)
 
         repository.machineResult = Result.success(machine)
         repository.mesuresResult = Result.success(listOf(mesure))
+        repository.historiqueMesuresResult = Result.success(listOf(mesure))
         repository.alertesResult = Result.success(listOf(alerte))
 
         val viewModel = DetailViewModel("1", repository)
@@ -101,6 +111,7 @@ class DetailViewModelTest {
         val successState = state as DetailUiState.Success
         assertEquals("Cuve A", successState.machine.nom)
         assertEquals(1, successState.mesures.size)
+        assertEquals(1, successState.historiqueMesures.size)
         assertEquals(1, successState.alertes.size)
     }
 
@@ -157,5 +168,65 @@ class DetailViewModelTest {
         val state = viewModel.uiState.value
         assertTrue(state is DetailUiState.Success)
         assertEquals("Cuve A", (state as DetailUiState.Success).machine.nom)
+    }
+
+    @Test
+    fun periodFilteringFiltersMesures() = runTest {
+        val machine = Machine("1", "Cuve A", 25.0, 10.0, true, false)
+        val now = System.currentTimeMillis()
+        val oldMesure = Mesure("1", 20.0, 80.0, now - 72 * 3600_000L)
+        val recentMesure = Mesure("1", 22.5, 85.0, now - 1800_000L)
+
+        repository.machineResult = Result.success(machine)
+        repository.mesuresResult = Result.success(listOf(oldMesure, recentMesure))
+        repository.historiqueMesuresResult = Result.success(listOf(oldMesure, recentMesure))
+        repository.alertesResult = Result.success(emptyList())
+
+        val viewModel = DetailViewModel("1", repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value as DetailUiState.Success
+        assertEquals(1, state.mesures.size)
+        assertEquals(recentMesure.horodatage, state.mesures[0].horodatage)
+
+        viewModel.setPeriode(PeriodeMesure.VINGT_QUATRE_HEURES)
+        advanceUntilIdle()
+
+        val state2 = viewModel.uiState.value as DetailUiState.Success
+        assertEquals(1, state2.mesures.size)
+    }
+
+    @Test
+    fun historiqueMesuresUnaffectedByPeriodChange() = runTest {
+        val machine = Machine("1", "Cuve A", 25.0, 10.0, true, false)
+        val now = System.currentTimeMillis()
+        val oldMesure = Mesure("1", 20.0, 80.0, now - 72 * 3600_000L)
+        val recentMesure = Mesure("1", 22.5, 85.0, now - 1800_000L)
+
+        repository.machineResult = Result.success(machine)
+        repository.mesuresResult = Result.success(listOf(oldMesure, recentMesure))
+        repository.historiqueMesuresResult = Result.success(listOf(oldMesure, recentMesure))
+        repository.alertesResult = Result.success(emptyList())
+
+        val viewModel = DetailViewModel("1", repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        advanceUntilIdle()
+
+        val state1 = viewModel.uiState.value as DetailUiState.Success
+        assertEquals(1, state1.mesures.size)
+        assertEquals(2, state1.historiqueMesures.size)
+
+        viewModel.setPeriode(PeriodeMesure.VINGT_QUATRE_HEURES)
+        advanceUntilIdle()
+
+        val state2 = viewModel.uiState.value as DetailUiState.Success
+        assertEquals(2, state2.historiqueMesures.size)
     }
 }

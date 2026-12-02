@@ -66,8 +66,16 @@ class FauxMachineRepository : MachineRepository {
         return machinesFlow.map { list -> list.find { it.id == id } }
     }
 
-    override fun getMesures(machineId: String): Flow<List<Mesure>> {
-        return mesuresMap.map { map -> map[machineId] ?: emptyList() }
+    override fun getMesures(machineId: String, depuis: Long): Flow<List<Mesure>> {
+        return mesuresMap.map { map ->
+            (map[machineId] ?: emptyList()).filter { it.horodatage >= depuis }
+        }
+    }
+
+    override fun getHistoriqueMesures(machineId: String): Flow<List<Mesure>> {
+        return mesuresMap.map { map ->
+            (map[machineId] ?: emptyList()).sortedByDescending { it.horodatage }.take(100)
+        }
     }
 
     override fun getAlertes(machineId: String): Flow<List<Alerte>> {

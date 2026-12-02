@@ -17,7 +17,7 @@
     <string name="vanne_label">Vanne de refroidissement :</string>
     <string name="vanne_ouverte">Ouverte</string>
     <string name="vanne_fermee">Fermée</string>
-    <string name="alertes_title">Alertes actives</string>
+    <string name="alertes_title">Historique des alertes</string>
     <string name="no_alertes">Aucune alerte active</string>
     <string name="alerte_temp_haute">Température trop haute</string>
     <string name="alerte_niveau_bas">Niveau trop bas</string>
@@ -25,8 +25,13 @@
     <string name="historique_title">Historique des mesures</string>
     <string name="no_mesures">Aucune mesure enregistrée</string>
     <string name="chart_title">Évolution de la température</string>
+    <string name="chart_niveau_title">Évolution du niveau</string>
     <string name="chart_not_enough_data">Données insuffisantes pour afficher le graphique</string>
-    <string name="chart_content_description">Graphique d\'évolution de la température de la machine au fil du temps</string>
+    <string name="chart_content_description">Graphique d\'évolution de la machine au fil du temps</string>
+    <string name="periode_1h">1 h</string>
+    <string name="periode_24h">24 h</string>
+    <string name="voir_plus">Voir plus</string>
+    <string name="voir_moins">Voir moins</string>
     <string name="back_button_desc">Retour à la liste des machines</string>
     <string name="valeur_absente">--</string>
     <string name="temperature_format">%1$.1f °C</string>

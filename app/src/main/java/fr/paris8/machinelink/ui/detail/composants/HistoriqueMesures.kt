@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -23,9 +24,13 @@ import fr.paris8.machinelink.data.Mesure
 @Composable
 fun HistoriqueMesures(
     mesures: List<Mesure>,
+    visibleCount: Int,
+    onVoirPlus: () -> Unit,
+    onVoirMoins: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val dateFormat = remember { SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()) }
+    val displayedMesures = mesures.take(visibleCount)
 
     Card(
         modifier = modifier.fillMaxWidth()
@@ -48,7 +53,7 @@ fun HistoriqueMesures(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                mesures.asReversed().forEach { mesure ->
+                displayedMesures.forEach { mesure ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -69,6 +74,22 @@ fun HistoriqueMesures(
                                 text = stringResource(id = R.string.niveau_format, mesure.niveau),
                                 style = MaterialTheme.typography.bodyMedium
                             )
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    if (visibleCount > 5) {
+                        TextButton(onClick = onVoirMoins) {
+                            Text(text = stringResource(id = R.string.voir_moins))
+                        }
+                    }
+                    if (mesures.size > visibleCount) {
+                        TextButton(onClick = onVoirPlus) {
+                            Text(text = stringResource(id = R.string.voir_plus))
                         }
                     }
                 }

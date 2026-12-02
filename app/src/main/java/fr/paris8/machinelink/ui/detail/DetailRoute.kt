@@ -19,6 +19,11 @@ fun DetailRoute(
         uiState = uiState,
         onBackClick = onBackClick,
         onRetry = { viewModel.retry() },
+        onPeriodeSelected = { viewModel.setPeriode(it) },
+        onVoirPlusAlertes = { viewModel.voirPlusAlertes() },
+        onVoirMoinsAlertes = { viewModel.voirMoinsAlertes() },
+        onVoirPlusMesures = { viewModel.voirPlusMesures() },
+        onVoirMoinsMesures = { viewModel.voirMoinsMesures() },
         modifier = modifier
     )
 }

@@ -37,6 +37,7 @@ import fr.paris8.machinelink.ui.detail.composants.AlertesCard
 import fr.paris8.machinelink.ui.detail.composants.EvolutionChart
 import fr.paris8.machinelink.ui.detail.composants.HistoriqueMesures
 import fr.paris8.machinelink.ui.detail.composants.KpiCard
+import fr.paris8.machinelink.ui.detail.composants.PeriodeSelector
 import fr.paris8.machinelink.ui.detail.composants.StatusCard
 import fr.paris8.machinelink.ui.theme.MachineLinkTheme
 
@@ -46,6 +47,11 @@ fun DetailScreen(
     uiState: DetailUiState,
     onBackClick: () -> Unit,
     onRetry: () -> Unit,
+    onPeriodeSelected: (PeriodeMesure) -> Unit,
+    onVoirPlusAlertes: () -> Unit,
+    onVoirMoinsAlertes: () -> Unit,
+    onVoirPlusMesures: () -> Unit,
+    onVoirMoinsMesures: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val title = when (uiState) {
@@ -161,13 +167,42 @@ fun DetailScreen(
                             }
                         }
                         item {
-                            EvolutionChart(mesures = uiState.mesures)
+                            PeriodeSelector(
+                                selectedPeriode = uiState.periode,
+                                onPeriodeSelected = onPeriodeSelected
+                            )
                         }
                         item {
-                            AlertesCard(alertes = uiState.alertes)
+                            EvolutionChart(
+                                title = stringResource(id = R.string.chart_title),
+                                unit = "°C",
+                                mesures = uiState.mesures,
+                                valueSelector = { it.temperature }
+                            )
                         }
                         item {
-                            HistoriqueMesures(mesures = uiState.mesures)
+                            EvolutionChart(
+                                title = stringResource(id = R.string.chart_niveau_title),
+                                unit = "%",
+                                mesures = uiState.mesures,
+                                valueSelector = { it.niveau }
+                            )
+                        }
+                        item {
+                            AlertesCard(
+                                alertes = uiState.alertes,
+                                visibleCount = uiState.alertesVisibleCount,
+                                onVoirPlus = onVoirPlusAlertes,
+                                onVoirMoins = onVoirMoinsAlertes
+                            )
+                        }
+                        item {
+                            HistoriqueMesures(
+                                mesures = uiState.historiqueMesures,
+                                visibleCount = uiState.mesuresVisibleCount,
+                                onVoirPlus = onVoirPlusMesures,
+                                onVoirMoins = onVoirMoinsMesures
+                            )
                         }
                     }
                 }
@@ -183,7 +218,12 @@ fun DetailScreenLoadingPreview() {
         DetailScreen(
             uiState = DetailUiState.Loading,
             onBackClick = {},
-            onRetry = {}
+            onRetry = {},
+            onPeriodeSelected = {},
+            onVoirPlusAlertes = {},
+            onVoirMoinsAlertes = {},
+            onVoirPlusMesures = {},
+            onVoirMoinsMesures = {}
         )
     }
 }
@@ -208,12 +248,21 @@ fun DetailScreenSuccessPreview() {
                     Mesure("1", 22.5, 85.0, System.currentTimeMillis() - 3600000),
                     Mesure("1", 27.1, 42.0, System.currentTimeMillis())
                 ),
+                historiqueMesures = listOf(
+                    Mesure("1", 27.1, 42.0, System.currentTimeMillis()),
+                    Mesure("1", 22.5, 85.0, System.currentTimeMillis() - 3600000)
+                ),
                 alertes = listOf(
                     Alerte("a1", "1", TypeAlerte.TEMPERATURE_HAUTE, "Température supérieure au seuil (27.1°C)", System.currentTimeMillis())
                 )
             ),
             onBackClick = {},
-            onRetry = {}
+            onRetry = {},
+            onPeriodeSelected = {},
+            onVoirPlusAlertes = {},
+            onVoirMoinsAlertes = {},
+            onVoirPlusMesures = {},
+            onVoirMoinsMesures = {}
         )
     }
 }
@@ -225,7 +274,12 @@ fun DetailScreenNotFoundPreview() {
         DetailScreen(
             uiState = DetailUiState.NotFound,
             onBackClick = {},
-            onRetry = {}
+            onRetry = {},
+            onPeriodeSelected = {},
+            onVoirPlusAlertes = {},
+            onVoirMoinsAlertes = {},
+            onVoirPlusMesures = {},
+            onVoirMoinsMesures = {}
         )
     }
 }
@@ -237,7 +291,12 @@ fun DetailScreenErrorPreview() {
         DetailScreen(
             uiState = DetailUiState.Error("Erreur de connexion au serveur"),
             onBackClick = {},
-            onRetry = {}
+            onRetry = {},
+            onPeriodeSelected = {},
+            onVoirPlusAlertes = {},
+            onVoirMoinsAlertes = {},
+            onVoirPlusMesures = {},
+            onVoirMoinsMesures = {}
         )
     }
 }

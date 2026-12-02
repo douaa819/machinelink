@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -23,9 +24,13 @@ import fr.paris8.machinelink.data.Alerte
 @Composable
 fun AlertesCard(
     alertes: List<Alerte>,
+    visibleCount: Int,
+    onVoirPlus: () -> Unit,
+    onVoirMoins: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val dateFormat = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
+    val displayedAlertes = alertes.take(visibleCount)
 
     Card(
         modifier = modifier.fillMaxWidth()
@@ -48,7 +53,7 @@ fun AlertesCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                alertes.forEach { alerte ->
+                displayedAlertes.forEach { alerte ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -68,6 +73,22 @@ fun AlertesCard(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    if (visibleCount > 5) {
+                        TextButton(onClick = onVoirMoins) {
+                            Text(text = stringResource(id = R.string.voir_moins))
+                        }
+                    }
+                    if (alertes.size > visibleCount) {
+                        TextButton(onClick = onVoirPlus) {
+                            Text(text = stringResource(id = R.string.voir_plus))
+                        }
                     }
                 }
             }
