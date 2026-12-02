@@ -8,5 +8,6 @@ data class Machine(
     val enLigne: Boolean,
     val vanneOuverte: Boolean,
     val temperature: Double? = null,
-    val niveau: Double? = null
+    val niveau: Double? = null,
+    val mode: ModeMachine = ModeMachine.AUTO
 )

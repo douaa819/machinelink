@@ -24,6 +24,9 @@ fun DetailRoute(
         onVoirMoinsAlertes = { viewModel.voirMoinsAlertes() },
         onVoirPlusMesures = { viewModel.voirPlusMesures() },
         onVoirMoinsMesures = { viewModel.voirMoinsMesures() },
+        onModeChanged = { viewModel.setMode(it) },
+        onRefroidirChanged = { viewModel.setRefroidir(it) },
+        onErrorDismiss = { viewModel.clearError() },
         modifier = modifier
     )
 }

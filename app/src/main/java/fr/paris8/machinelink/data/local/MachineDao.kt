@@ -20,13 +20,14 @@ interface MachineDao {
     @Insert
     suspend fun insertMachine(machine: MachineEntity)
 
-    @Query("UPDATE machines SET enLigne = :enLigne, vanneOuverte = :vanneOuverte, temperature = :temperature, niveau = :niveau WHERE id = :id")
+    @Query("UPDATE machines SET enLigne = :enLigne, vanneOuverte = :vanneOuverte, temperature = :temperature, niveau = :niveau, mode = :mode WHERE id = :id")
     suspend fun updateEtatMachine(
         id: String,
         enLigne: Boolean,
         vanneOuverte: Boolean,
         temperature: Double?,
-        niveau: Double?
+        niveau: Double?,
+        mode: String
     )
 
     @Query("UPDATE machines SET enLigne = :enLigne WHERE id = :id")

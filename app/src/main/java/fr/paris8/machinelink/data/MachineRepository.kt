@@ -10,4 +10,6 @@ interface MachineRepository {
     fun getAlertes(machineId: String): Flow<List<Alerte>>
     suspend fun existeMachine(id: String): Boolean
     suspend fun ajouterMachine(machine: Machine): Boolean
+    suspend fun setMode(machineId: String, mode: ModeMachine): Boolean
+    suspend fun setRefroidir(machineId: String, refroidir: Boolean): Boolean
 }

@@ -54,4 +54,12 @@
     <string name="error_seuil_niveau_invalide">Veuillez saisir un nombre valide entre 0 et 100</string>
     <string name="avertissement_firebase">Machine enregistrée localement. Les seuils seront envoyés à la reconnexion.</string>
     <string name="continuer_button">OK</string>
+
+    <string name="refroidissement_title">Refroidissement</string>
+    <string name="mode_label">Mode : %1$s</string>
+    <string name="mode_auto">Automatique</string>
+    <string name="mode_manuel">Manuel</string>
+    <string name="refroidir_action">Refroidir</string>
+    <string name="arreter_action">Arrêter</string>
+    <string name="erreur_commande_echouee">Échec de l\'envoi de la commande</string>
 </resources>

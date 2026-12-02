@@ -5,6 +5,7 @@ import fr.paris8.machinelink.data.Alerte
 import fr.paris8.machinelink.data.Machine
 import fr.paris8.machinelink.data.MachineRepository
 import fr.paris8.machinelink.data.Mesure
+import fr.paris8.machinelink.data.ModeMachine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -222,5 +223,8 @@ class AjoutViewModelTest {
             addedMachines.add(machine)
             return firebaseSuccess
         }
+
+        override suspend fun setMode(machineId: String, mode: ModeMachine): Boolean = true
+        override suspend fun setRefroidir(machineId: String, refroidir: Boolean): Boolean = true
     }
 }

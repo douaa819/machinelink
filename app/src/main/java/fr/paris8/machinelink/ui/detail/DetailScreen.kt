@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -32,12 +35,14 @@ import fr.paris8.machinelink.R
 import fr.paris8.machinelink.data.Alerte
 import fr.paris8.machinelink.data.Machine
 import fr.paris8.machinelink.data.Mesure
+import fr.paris8.machinelink.data.ModeMachine
 import fr.paris8.machinelink.data.TypeAlerte
 import fr.paris8.machinelink.ui.detail.composants.AlertesCard
 import fr.paris8.machinelink.ui.detail.composants.EvolutionChart
 import fr.paris8.machinelink.ui.detail.composants.HistoriqueMesures
 import fr.paris8.machinelink.ui.detail.composants.KpiCard
 import fr.paris8.machinelink.ui.detail.composants.PeriodeSelector
+import fr.paris8.machinelink.ui.detail.composants.RefroidissementCard
 import fr.paris8.machinelink.ui.detail.composants.StatusCard
 import fr.paris8.machinelink.ui.theme.MachineLinkTheme
 
@@ -52,6 +57,9 @@ fun DetailScreen(
     onVoirMoinsAlertes: () -> Unit,
     onVoirPlusMesures: () -> Unit,
     onVoirMoinsMesures: () -> Unit,
+    onModeChanged: (ModeMachine) -> Unit,
+    onRefroidirChanged: (Boolean) -> Unit,
+    onErrorDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val title = when (uiState) {
@@ -146,6 +154,45 @@ fun DetailScreen(
                             StatusCard(machine = uiState.machine)
                         }
                         item {
+                            RefroidissementCard(
+                                machine = uiState.machine,
+                                isActionInProgress = uiState.isActionInProgress,
+                                onModeChanged = onModeChanged,
+                                onRefroidirChanged = onRefroidirChanged
+                            )
+                        }
+                        if (uiState.errorResId != null) {
+                            item {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                    )
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = stringResource(id = uiState.errorResId),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        IconButton(onClick = onErrorDismiss) {
+                                            Icon(
+                                                imageVector = Icons.Default.Close,
+                                                contentDescription = stringResource(id = R.string.back_button_desc)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        item {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -223,7 +270,10 @@ fun DetailScreenLoadingPreview() {
             onVoirPlusAlertes = {},
             onVoirMoinsAlertes = {},
             onVoirPlusMesures = {},
-            onVoirMoinsMesures = {}
+            onVoirMoinsMesures = {},
+            onModeChanged = {},
+            onRefroidirChanged = {},
+            onErrorDismiss = {}
         )
     }
 }
@@ -242,7 +292,8 @@ fun DetailScreenSuccessPreview() {
                     enLigne = true,
                     vanneOuverte = true,
                     temperature = 27.1,
-                    niveau = 42.0
+                    niveau = 42.0,
+                    mode = ModeMachine.MANUEL
                 ),
                 mesures = listOf(
                     Mesure("1", 22.5, 85.0, System.currentTimeMillis() - 3600000),
@@ -262,7 +313,10 @@ fun DetailScreenSuccessPreview() {
             onVoirPlusAlertes = {},
             onVoirMoinsAlertes = {},
             onVoirPlusMesures = {},
-            onVoirMoinsMesures = {}
+            onVoirMoinsMesures = {},
+            onModeChanged = {},
+            onRefroidirChanged = {},
+            onErrorDismiss = {}
         )
     }
 }
@@ -279,7 +333,10 @@ fun DetailScreenNotFoundPreview() {
             onVoirPlusAlertes = {},
             onVoirMoinsAlertes = {},
             onVoirPlusMesures = {},
-            onVoirMoinsMesures = {}
+            onVoirMoinsMesures = {},
+            onModeChanged = {},
+            onRefroidirChanged = {},
+            onErrorDismiss = {}
         )
     }
 }
@@ -296,7 +353,10 @@ fun DetailScreenErrorPreview() {
             onVoirPlusAlertes = {},
             onVoirMoinsAlertes = {},
             onVoirPlusMesures = {},
-            onVoirMoinsMesures = {}
+            onVoirMoinsMesures = {},
+            onModeChanged = {},
+            onRefroidirChanged = {},
+            onErrorDismiss = {}
         )
     }
 }

@@ -117,7 +117,8 @@ class RoomMachineRepository(
                     enLigne = enLigneFinal,
                     vanneOuverte = etatAEnregistrer.vanneOuverte,
                     temperature = etatAEnregistrer.temperature,
-                    niveau = etatAEnregistrer.niveau
+                    niveau = etatAEnregistrer.niveau,
+                    mode = etatAEnregistrer.mode ?: dernierEtat?.mode ?: "auto"
                 )
             }
         }
@@ -225,6 +226,19 @@ class RoomMachineRepository(
         )
     }
 
+    override suspend fun setMode(machineId: String, mode: ModeMachine): Boolean {
+        val modeStr = mode.toFirebaseString()
+        val success = firebaseDataSource.ecrireMode(machineId, modeStr)
+        if (success && mode == ModeMachine.AUTO) {
+            firebaseDataSource.ecrireRefroidir(machineId, false)
+        }
+        return success
+    }
+
+    override suspend fun setRefroidir(machineId: String, refroidir: Boolean): Boolean {
+        return firebaseDataSource.ecrireRefroidir(machineId, refroidir)
+    }
+
     private fun MachineEntity.toDomain(): Machine = Machine(
         id = id,
         nom = nom,
@@ -233,7 +247,8 @@ class RoomMachineRepository(
         enLigne = enLigne,
         vanneOuverte = vanneOuverte,
         temperature = temperature,
-        niveau = niveau
+        niveau = niveau,
+        mode = ModeMachine.fromFirebaseString(mode)
     )
 
     private fun Machine.toEntity(): MachineEntity = MachineEntity(
@@ -244,7 +259,8 @@ class RoomMachineRepository(
         enLigne = enLigne,
         vanneOuverte = vanneOuverte,
         temperature = temperature,
-        niveau = niveau
+        niveau = niveau,
+        mode = mode.toFirebaseString()
     )
 
     private fun MesureEntity.toDomain(): Mesure = Mesure(

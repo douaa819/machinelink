@@ -4,6 +4,7 @@ import fr.paris8.machinelink.data.Alerte
 import fr.paris8.machinelink.data.Machine
 import fr.paris8.machinelink.data.MachineRepository
 import fr.paris8.machinelink.data.Mesure
+import fr.paris8.machinelink.data.ModeMachine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -31,4 +32,8 @@ class FakeMachineRepository : MachineRepository {
     override suspend fun ajouterMachine(machine: Machine): Boolean {
         return true
     }
+
+    override suspend fun setMode(machineId: String, mode: ModeMachine): Boolean = true
+
+    override suspend fun setRefroidir(machineId: String, refroidir: Boolean): Boolean = true
 }

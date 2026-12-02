@@ -15,7 +15,8 @@ data class EtatFirebase(
     val majSec: Long?,
     val vanneOuverte: Boolean,
     val temperature: Double? = null,
-    val niveau: Double? = null
+    val niveau: Double? = null,
+    val mode: String? = null
 )
 
 data class MesureFirebase(
@@ -59,12 +60,19 @@ class FirebaseMachineDataSource(
                     val niveau = (nivValue as? Number)?.toDouble()
                         ?: (nivValue as? String)?.toDoubleOrNull()
 
+                    val modeValue = snapshot.child("mode").value
+                    val mode = when (modeValue) {
+                        is String -> modeValue
+                        else -> "auto"
+                    }
+
                     trySend(
                         EtatFirebase(
                             majSec = majSec,
                             vanneOuverte = vanneOuverte,
                             temperature = temperature,
-                            niveau = niveau
+                            niveau = niveau,
+                            mode = mode
                         )
                     )
                 } catch (_: Exception) {
@@ -151,6 +159,40 @@ class FirebaseMachineDataSource(
                         "niveauBas" to niveauBas
                     )
                     ref.setValue(map).addOnCompleteListener { task ->
+                        if (continuation.isActive) {
+                            continuation.resume(task.isSuccessful)
+                        }
+                    }
+                }
+            } ?: false
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    suspend fun ecrireMode(machineId: String, mode: String): Boolean {
+        return try {
+            withTimeoutOrNull(5_000L) {
+                suspendCancellableCoroutine<Boolean> { continuation ->
+                    val ref = database.getReference("machines").child(machineId).child("commande").child("mode")
+                    ref.setValue(mode).addOnCompleteListener { task ->
+                        if (continuation.isActive) {
+                            continuation.resume(task.isSuccessful)
+                        }
+                    }
+                }
+            } ?: false
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    suspend fun ecrireRefroidir(machineId: String, refroidir: Boolean): Boolean {
+        return try {
+            withTimeoutOrNull(5_000L) {
+                suspendCancellableCoroutine<Boolean> { continuation ->
+                    val ref = database.getReference("machines").child(machineId).child("commande").child("refroidir")
+                    ref.setValue(refroidir).addOnCompleteListener { task ->
                         if (continuation.isActive) {
                             continuation.resume(task.isSuccessful)
                         }

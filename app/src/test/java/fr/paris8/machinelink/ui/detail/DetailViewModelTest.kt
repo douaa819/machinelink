@@ -1,9 +1,11 @@
 package fr.paris8.machinelink.ui.detail
 
+import fr.paris8.machinelink.R
 import fr.paris8.machinelink.data.Alerte
 import fr.paris8.machinelink.data.Machine
 import fr.paris8.machinelink.data.MachineRepository
 import fr.paris8.machinelink.data.Mesure
+import fr.paris8.machinelink.data.ModeMachine
 import fr.paris8.machinelink.data.TypeAlerte
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,6 +30,8 @@ class DetailTestMachineRepository : MachineRepository {
     var mesuresResult: Result<List<Mesure>> = Result.success(emptyList())
     var historiqueMesuresResult: Result<List<Mesure>> = Result.success(emptyList())
     var alertesResult: Result<List<Alerte>> = Result.success(emptyList())
+    var setModeResult = true
+    var setRefroidirResult = true
 
     override fun getMachines(): Flow<List<Machine>> = flow { emit(emptyList()) }
 
@@ -62,6 +66,10 @@ class DetailTestMachineRepository : MachineRepository {
     override suspend fun existeMachine(id: String): Boolean = false
 
     override suspend fun ajouterMachine(machine: Machine): Boolean = true
+
+    override suspend fun setMode(machineId: String, mode: ModeMachine): Boolean = setModeResult
+
+    override suspend fun setRefroidir(machineId: String, refroidir: Boolean): Boolean = setRefroidirResult
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -89,7 +97,7 @@ class DetailViewModelTest {
 
     @Test
     fun successStateWhenMachineExists() = runTest {
-        val machine = Machine("1", "Cuve A", 25.0, 10.0, true, false)
+        val machine = Machine("1", "Cuve A", 25.0, 10.0, true, false, mode = ModeMachine.AUTO)
         val now = System.currentTimeMillis()
         val mesure = Mesure("1", 22.5, 85.0, now)
         val alerte = Alerte("a1", "1", TypeAlerte.TEMPERATURE_HAUTE, "Alerte test", now)
@@ -113,6 +121,7 @@ class DetailViewModelTest {
         assertEquals(1, successState.mesures.size)
         assertEquals(1, successState.historiqueMesures.size)
         assertEquals(1, successState.alertes.size)
+        assertEquals(ModeMachine.AUTO, successState.machine.mode)
     }
 
     @Test
@@ -228,5 +237,30 @@ class DetailViewModelTest {
 
         val state2 = viewModel.uiState.value as DetailUiState.Success
         assertEquals(2, state2.historiqueMesures.size)
+    }
+
+    @Test
+    fun setModeFailureSetsErrorResId() = runTest {
+        val machine = Machine("1", "Cuve A", 25.0, 10.0, true, false)
+        repository.machineResult = Result.success(machine)
+        repository.setModeResult = false
+
+        val viewModel = DetailViewModel("1", repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        advanceUntilIdle()
+
+        viewModel.setMode(ModeMachine.MANUEL)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value as DetailUiState.Success
+        assertEquals(R.string.erreur_commande_echouee, state.errorResId)
+
+        viewModel.clearError()
+        advanceUntilIdle()
+        val state2 = viewModel.uiState.value as DetailUiState.Success
+        assertEquals(null as Int?, state2.errorResId)
     }
 }

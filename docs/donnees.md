@@ -16,6 +16,7 @@ L'interface ne voit que Machine, Mesure, Alerte (jamais les entités).
 | vanneOuverte | Boolean → INTEGER | 0 ou 1 |
 | temperature | Double? → REAL | Température courante (°C) de l'état |
 | niveau | Double? → REAL | Niveau courant (%) de l'état |
+| mode | String → TEXT | Mode de fonctionnement (AUTO / MANUEL) |
 
 ## MesureEntity · table mesures
 | id | Long → INTEGER, clé primaire autoGenerate | Identifie la mesure |

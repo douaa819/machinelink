@@ -91,4 +91,12 @@ class FauxMachineRepository : MachineRepository {
         machinesFlow.value = current + machine
         return true
     }
+
+    override suspend fun setMode(machineId: String, mode: ModeMachine): Boolean {
+        return true
+    }
+
+    override suspend fun setRefroidir(machineId: String, refroidir: Boolean): Boolean {
+        return true
+    }
 }

@@ -18,7 +18,9 @@ sealed interface DetailUiState {
         val alertes: List<Alerte>,
         val periode: PeriodeMesure = PeriodeMesure.UNE_HEURE,
         val alertesVisibleCount: Int = 5,
-        val mesuresVisibleCount: Int = 5
+        val mesuresVisibleCount: Int = 5,
+        val isActionInProgress: Boolean = false,
+        val errorResId: Int? = null
     ) : DetailUiState
     data object NotFound : DetailUiState
     data class Error(val message: String) : DetailUiState
