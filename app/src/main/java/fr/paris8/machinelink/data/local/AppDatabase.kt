@@ -9,7 +9,7 @@ import androidx.room3.RoomDatabase
         MesureEntity::class,
         AlerteEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {

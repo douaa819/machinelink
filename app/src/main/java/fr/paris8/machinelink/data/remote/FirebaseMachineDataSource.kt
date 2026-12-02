@@ -12,8 +12,10 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 data class EtatFirebase(
-    val majSec: Long,
-    val vanneOuverte: Boolean
+    val majSec: Long?,
+    val vanneOuverte: Boolean,
+    val temperature: Double? = null,
+    val niveau: Double? = null
 )
 
 data class MesureFirebase(
@@ -37,11 +39,34 @@ class FirebaseMachineDataSource(
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 try {
-                    val majSec = (snapshot.child("maj").value as? Number)?.toLong()
-                    val vanneOuverte = snapshot.child("vanneOuverte").value as? Boolean
-                    if (majSec != null && vanneOuverte != null) {
-                        trySend(EtatFirebase(majSec = majSec, vanneOuverte = vanneOuverte))
+                    val majValue = snapshot.child("maj").value
+                    val majSec = (majValue as? Number)?.toLong()
+                        ?: (majValue as? String)?.toLongOrNull()
+
+                    val vanneValue = snapshot.child("vanneOuverte").value
+                    val vanneOuverte = when (vanneValue) {
+                        is Boolean -> vanneValue
+                        is Number -> vanneValue.toInt() != 0
+                        is String -> vanneValue.equals("true", ignoreCase = true) || vanneValue == "1"
+                        else -> false
                     }
+
+                    val tempValue = snapshot.child("temperature").value
+                    val temperature = (tempValue as? Number)?.toDouble()
+                        ?: (tempValue as? String)?.toDoubleOrNull()
+
+                    val nivValue = snapshot.child("niveau").value
+                    val niveau = (nivValue as? Number)?.toDouble()
+                        ?: (nivValue as? String)?.toDoubleOrNull()
+
+                    trySend(
+                        EtatFirebase(
+                            majSec = majSec,
+                            vanneOuverte = vanneOuverte,
+                            temperature = temperature,
+                            niveau = niveau
+                        )
+                    )
                 } catch (_: Exception) {
                     // Ignorer les erreurs de parsing de la donnée Firebase
                 }

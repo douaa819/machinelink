@@ -112,20 +112,24 @@ fun DetailScreen(
                 }
 
                 is DetailUiState.Success -> {
-                    val latestMesure = uiState.mesures.lastOrNull()
+                    val machine = uiState.machine
                     val valeurAbsente = stringResource(id = R.string.valeur_absente)
 
-                    val tempSeuil = uiState.machine.seuilTemperature
-                    val tempValue = latestMesure?.let {
-                        stringResource(id = R.string.temperature_format, it.temperature)
-                    } ?: valeurAbsente
-                    val isTempWarning = latestMesure?.let { it.temperature > tempSeuil } ?: false
+                    val tempSeuil = machine.seuilTemperature
+                    val tempValue = if (machine.enLigne && machine.temperature != null) {
+                        stringResource(id = R.string.temperature_format, machine.temperature)
+                    } else {
+                        valeurAbsente
+                    }
+                    val isTempWarning = machine.enLigne && machine.temperature != null && machine.temperature > tempSeuil
 
-                    val nivSeuil = uiState.machine.seuilNiveau
-                    val nivValue = latestMesure?.let {
-                        stringResource(id = R.string.niveau_format, it.niveau)
-                    } ?: valeurAbsente
-                    val isNivWarning = latestMesure?.let { it.niveau < nivSeuil } ?: false
+                    val nivSeuil = machine.seuilNiveau
+                    val nivValue = if (machine.enLigne && machine.niveau != null) {
+                        stringResource(id = R.string.niveau_format, machine.niveau)
+                    } else {
+                        valeurAbsente
+                    }
+                    val isNivWarning = machine.enLigne && machine.niveau != null && machine.niveau < nivSeuil
 
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -196,7 +200,9 @@ fun DetailScreenSuccessPreview() {
                     seuilTemperature = 25.0,
                     seuilNiveau = 10.0,
                     enLigne = true,
-                    vanneOuverte = true
+                    vanneOuverte = true,
+                    temperature = 27.1,
+                    niveau = 42.0
                 ),
                 mesures = listOf(
                     Mesure("1", 22.5, 85.0, System.currentTimeMillis() - 3600000),

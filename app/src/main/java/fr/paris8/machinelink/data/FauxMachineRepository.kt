@@ -14,7 +14,9 @@ class FauxMachineRepository : MachineRepository {
                 seuilTemperature = 25.0,
                 seuilNiveau = 10.0,
                 enLigne = true,
-                vanneOuverte = false
+                vanneOuverte = false,
+                temperature = 23.0,
+                niveau = 84.0
             ),
             Machine(
                 id = "2",
@@ -22,7 +24,9 @@ class FauxMachineRepository : MachineRepository {
                 seuilTemperature = 25.0,
                 seuilNiveau = 10.0,
                 enLigne = true,
-                vanneOuverte = true
+                vanneOuverte = true,
+                temperature = 27.1,
+                niveau = 42.0
             )
         )
     )

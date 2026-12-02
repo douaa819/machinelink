@@ -6,5 +6,7 @@ data class Machine(
     val seuilTemperature: Double,
     val seuilNiveau: Double,
     val enLigne: Boolean,
-    val vanneOuverte: Boolean
+    val vanneOuverte: Boolean,
+    val temperature: Double? = null,
+    val niveau: Double? = null
 )

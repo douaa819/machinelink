@@ -14,6 +14,8 @@ L'interface ne voit que Machine, Mesure, Alerte (jamais les entités).
 | seuilNiveau | Double → REAL | Seuil min de niveau |
 | enLigne | Boolean → INTEGER | 0 ou 1 |
 | vanneOuverte | Boolean → INTEGER | 0 ou 1 |
+| temperature | Double? → REAL | Température courante (°C) de l'état |
+| niveau | Double? → REAL | Niveau courant (%) de l'état |
 
 ## MesureEntity · table mesures
 | id | Long → INTEGER, clé primaire autoGenerate | Identifie la mesure |

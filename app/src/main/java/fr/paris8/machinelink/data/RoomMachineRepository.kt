@@ -8,6 +8,7 @@ import fr.paris8.machinelink.data.local.MachineDao
 import fr.paris8.machinelink.data.local.MachineEntity
 import fr.paris8.machinelink.data.local.MesureDao
 import fr.paris8.machinelink.data.local.MesureEntity
+import fr.paris8.machinelink.data.remote.EtatFirebase
 import fr.paris8.machinelink.data.remote.FirebaseMachineDataSource
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
@@ -29,8 +30,14 @@ class RoomMachineRepository(
 
     private val ecoutesActivesMap = ConcurrentHashMap<String, Job>()
     private val dernieresReceptionsMsMap = ConcurrentHashMap<String, Long>()
+    private val dernieresMajSecMap = ConcurrentHashMap<String, Long>()
+    private val derniersEtatsMap = ConcurrentHashMap<String, EtatFirebase>()
+    private val derniersEnLigneMap = ConcurrentHashMap<String, Boolean>()
 
     init {
+        scope.launch {
+            machineDao.reinitialiserStatutEnLigne()
+        }
         scope.launch {
             observerMachinesEtSynchroniser()
         }
@@ -48,6 +55,9 @@ class RoomMachineRepository(
             for (id in idsAArreter) {
                 ecoutesActivesMap.remove(id)?.cancel()
                 dernieresReceptionsMsMap.remove(id)
+                dernieresMajSecMap.remove(id)
+                derniersEtatsMap.remove(id)
+                derniersEnLigneMap.remove(id)
             }
 
             // Démarrer l'écoute pour les nouvelles machines présentes dans Room
@@ -64,12 +74,50 @@ class RoomMachineRepository(
 
     private fun demarrerEcouteMachine(machineId: String) {
         scope.launch {
-            firebaseDataSource.observerEtat(machineId).collect { etat ->
-                dernieresReceptionsMsMap[machineId] = System.currentTimeMillis()
+            var premierEvenement = true
+            firebaseDataSource.observerEtat(machineId).collect { etatRecu ->
+                val dernierEtat = derniersEtatsMap[machineId]
+
+                // Si un champ (temperature ou niveau) est absent, conserve la valeur précédente
+                val temperatureFinal = etatRecu.temperature ?: dernierEtat?.temperature
+                val niveauFinal = etatRecu.niveau ?: dernierEtat?.niveau
+
+                val etatAEnregistrer = etatRecu.copy(
+                    temperature = temperatureFinal,
+                    niveau = niveauFinal
+                )
+
+                val estPremier = premierEvenement
+                if (premierEvenement) {
+                    premierEvenement = false
+                }
+
+                // Preuve de vie : (a) pas le premier événement, ET (b) maj, temperature, niveau ou vanneOuverte diffère du dernier message traité
+                val estPreuveDeVie = !estPremier && (dernierEtat == null || etatAEnregistrer != dernierEtat)
+
+                derniersEtatsMap[machineId] = etatAEnregistrer
+
+                val enLigneActuel = derniersEnLigneMap.getOrPut(machineId) { false }
+                val enLigneFinal: Boolean
+
+                if (estPreuveDeVie) {
+                    dernieresReceptionsMsMap[machineId] = System.currentTimeMillis()
+                    enLigneFinal = true
+                    derniersEnLigneMap[machineId] = true
+                } else {
+                    enLigneFinal = enLigneActuel
+                }
+
+                if (etatAEnregistrer.majSec != null) {
+                    dernieresMajSecMap[machineId] = etatAEnregistrer.majSec
+                }
+
                 machineDao.updateEtatMachine(
                     id = machineId,
-                    enLigne = true,
-                    vanneOuverte = etat.vanneOuverte
+                    enLigne = enLigneFinal,
+                    vanneOuverte = etatAEnregistrer.vanneOuverte,
+                    temperature = etatAEnregistrer.temperature,
+                    niveau = etatAEnregistrer.niveau
                 )
             }
         }
@@ -122,11 +170,12 @@ class RoomMachineRepository(
 
     private suspend fun observerExpirationEnLigne() {
         while (scope.isActive) {
-            delay(15_000L)
+            delay(5_000L)
             val nowMs = System.currentTimeMillis()
             for (machineId in ecoutesActivesMap.keys) {
                 val lastMs = dernieresReceptionsMsMap[machineId]
-                if (lastMs == null || (nowMs - lastMs >= 60_000L)) {
+                if (lastMs == null || (nowMs - lastMs >= 20_000L)) {
+                    derniersEnLigneMap[machineId] = false
                     machineDao.updateEnLigne(machineId, false)
                 }
             }
@@ -176,7 +225,9 @@ class RoomMachineRepository(
         seuilTemperature = seuilTemperature,
         seuilNiveau = seuilNiveau,
         enLigne = enLigne,
-        vanneOuverte = vanneOuverte
+        vanneOuverte = vanneOuverte,
+        temperature = temperature,
+        niveau = niveau
     )
 
     private fun Machine.toEntity(): MachineEntity = MachineEntity(
@@ -185,7 +236,9 @@ class RoomMachineRepository(
         seuilTemperature = seuilTemperature,
         seuilNiveau = seuilNiveau,
         enLigne = enLigne,
-        vanneOuverte = vanneOuverte
+        vanneOuverte = vanneOuverte,
+        temperature = temperature,
+        niveau = niveau
     )
 
     private fun MesureEntity.toDomain(): Mesure = Mesure(
