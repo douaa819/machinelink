@@ -11,7 +11,10 @@ fun DetailRoute(
     machineId: String,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: DetailViewModel = viewModel(factory = DetailViewModel.provideFactory(machineId))
+    viewModel: DetailViewModel = viewModel(
+        key = machineId,
+        factory = DetailViewModel.provideFactory(machineId)
+    )
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

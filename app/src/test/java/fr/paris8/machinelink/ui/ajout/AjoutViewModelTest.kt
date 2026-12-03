@@ -205,6 +205,40 @@ class AjoutViewModelTest {
         assertEquals("cuve2", testRepository.addedMachines.first().id)
     }
 
+    @Test
+    fun deuxiemeEnregistrementApresSucces_reinitialiseEtPermetNouvelAjout() = runTest {
+        val viewModel = AjoutViewModel(testRepository)
+        viewModel.onIdChanged("cuve-1")
+        viewModel.onNomChanged("Cuve A")
+        viewModel.onSeuilTemperatureChanged("25.0")
+        viewModel.onSeuilNiveauChanged("50.0")
+
+        viewModel.enregistrerMachine()
+        advanceUntilIdle()
+
+        assertEquals(StatutEnregistrement.Succes, viewModel.uiState.value.statut)
+        assertEquals(1, testRepository.addedMachines.size)
+
+        viewModel.reinitialiser()
+
+        val stateApresReset = viewModel.uiState.value
+        assertEquals(StatutEnregistrement.Saisie, stateApresReset.statut)
+        assertEquals("", stateApresReset.id)
+        assertEquals("", stateApresReset.nom)
+
+        viewModel.onIdChanged("cuve-2")
+        viewModel.onNomChanged("Cuve B")
+        viewModel.onSeuilTemperatureChanged("30.0")
+        viewModel.onSeuilNiveauChanged("40.0")
+
+        viewModel.enregistrerMachine()
+        advanceUntilIdle()
+
+        assertEquals(StatutEnregistrement.Succes, viewModel.uiState.value.statut)
+        assertEquals(2, testRepository.addedMachines.size)
+        assertEquals("cuve-2", testRepository.addedMachines[1].id)
+    }
+
     private class LocalTestMachineRepository : MachineRepository {
         val addedMachines = mutableListOf<Machine>()
         var firebaseSuccess = true

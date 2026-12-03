@@ -26,6 +26,7 @@ object AppContainer {
             machineDao = db.machineDao(),
             mesureDao = db.mesureDao(),
             alerteDao = db.alerteDao(),
+            notificationManager = MachineNotificationManager(context),
             context = context,
             scope = applicationScope
         )

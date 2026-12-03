@@ -25,8 +25,23 @@ data class Detail(val machineId: String) : NavKey
 data object Ajout : NavKey
 
 @Composable
-fun AppNavigation(modifier: Modifier = Modifier) {
+fun AppNavigation(
+    modifier: Modifier = Modifier,
+    machineIdFromNotification: String? = null,
+    onNotificationConsumed: () -> Unit = {}
+) {
     val backStack = rememberNavBackStack(Liste)
+
+    androidx.compose.runtime.LaunchedEffect(machineIdFromNotification) {
+        if (machineIdFromNotification != null) {
+            val target = Detail(machineIdFromNotification)
+            val alreadyPresent = backStack.lastOrNull() == target || backStack.any { it is Detail && it.machineId == machineIdFromNotification }
+            if (!alreadyPresent) {
+                backStack.add(target)
+            }
+            onNotificationConsumed()
+        }
+    }
 
     NavDisplay(
         backStack = backStack,
@@ -38,10 +53,15 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                         .fillMaxSize()
                         .windowInsetsPadding(WindowInsets.systemBars),
                     onMachineClick = { machineId ->
-                        backStack.add(Detail(machineId))
+                        val target = Detail(machineId)
+                        if (backStack.lastOrNull() != target) {
+                            backStack.add(target)
+                        }
                     },
                     onAjouterClick = {
-                        backStack.add(Ajout)
+                        if (backStack.lastOrNull() != Ajout) {
+                            backStack.add(Ajout)
+                        }
                     }
                 )
             }

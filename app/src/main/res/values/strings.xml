@@ -62,4 +62,12 @@
     <string name="refroidir_action">Refroidir</string>
     <string name="arreter_action">Arrêter</string>
     <string name="erreur_commande_echouee">Échec de l\'envoi de la commande</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Alertes MachineLink</string>
+    <string name="notification_channel_description">Notifications pour les nouvelles alertes de température et de niveau</string>
+    <string name="notification_permission_title">Autoriser les notifications</string>
+    <string name="notification_permission_message">MachineLink a besoin de votre accord pour vous notifier en temps réel lorsqu\'une alerte est détectée sur vos machines.</string>
+    <string name="notification_permission_refuse_message">Notifications désactivées. Vous pouvez les activer à tout moment dans les réglages de l\'application.</string>
+    <string name="notification_permission_settings_action">Paramètres</string>
 </resources>

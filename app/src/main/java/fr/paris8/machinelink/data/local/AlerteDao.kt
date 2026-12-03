@@ -11,6 +11,9 @@ interface AlerteDao {
     @Query("SELECT * FROM alertes WHERE machineId = :machineId ORDER BY horodatage DESC")
     fun getAlertes(machineId: String): Flow<List<AlerteEntity>>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM alertes WHERE id = :id)")
+    suspend fun existeAlerte(id: String): Boolean
+
     @Upsert
     suspend fun upsertAlerteSync(alerte: AlerteEntity)
 }

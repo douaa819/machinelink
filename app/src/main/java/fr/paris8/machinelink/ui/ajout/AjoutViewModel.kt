@@ -22,6 +22,10 @@ class AjoutViewModel(
     private val _uiState = MutableStateFlow(AjoutUiState())
     val uiState: StateFlow<AjoutUiState> = _uiState.asStateFlow()
 
+    fun reinitialiser() {
+        _uiState.value = AjoutUiState()
+    }
+
     fun onIdChanged(id: String) {
         _uiState.update { current ->
             current.copy(

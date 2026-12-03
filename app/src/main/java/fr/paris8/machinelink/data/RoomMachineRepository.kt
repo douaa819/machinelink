@@ -23,6 +23,7 @@ class RoomMachineRepository(
     private val machineDao: MachineDao,
     private val mesureDao: MesureDao,
     private val alerteDao: AlerteDao,
+    private val notificationManager: MachineNotificationManager,
     private val firebaseDataSource: FirebaseMachineDataSource = FirebaseMachineDataSource(),
     private val context: Context,
     private val scope: CoroutineScope
@@ -138,7 +139,13 @@ class RoomMachineRepository(
         }
 
         scope.launch {
+            var premierSnapshotAlertes = true
             firebaseDataSource.observerAlertes(machineId).collect { alertesFirebase ->
+                val estPremier = premierSnapshotAlertes
+                if (premierSnapshotAlertes) {
+                    premierSnapshotAlertes = false
+                }
+
                 for (item in alertesFirebase) {
                     val typeEnum = try {
                         TypeAlerte.valueOf(item.typeStr)
@@ -154,15 +161,28 @@ class RoomMachineRepository(
                     }
 
                     if (typeEnum != null && messageStr != null) {
-                        alerteDao.upsertAlerteSync(
-                            AlerteEntity(
-                                id = item.id,
-                                machineId = machineId,
-                                type = typeEnum,
-                                message = messageStr,
-                                horodatage = item.majSec * 1000L
-                            )
+                        val alerteEntity = AlerteEntity(
+                            id = item.id,
+                            machineId = machineId,
+                            type = typeEnum,
+                            message = messageStr,
+                            horodatage = item.majSec * 1000L
                         )
+
+                        val existeDeja = alerteDao.existeAlerte(item.id)
+                        alerteDao.upsertAlerteSync(alerteEntity)
+
+                        if (!estPremier && !existeDeja) {
+                            val machineEntity = machineDao.getMachineEntity(machineId)
+                            val machineNom = machineEntity?.nom ?: machineId
+                            val notificationId = (machineId.hashCode() + item.id.hashCode()).let { if (it < 0) -it else it }
+                            notificationManager.showAlerteNotification(
+                                machineId = machineId,
+                                machineNom = machineNom,
+                                messageAlerte = messageStr,
+                                notificationId = notificationId
+                            )
+                        }
                     }
                 }
             }
