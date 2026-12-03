@@ -277,6 +277,33 @@ machines et la stratégie `REPLACE` n'étaient pas conformes.
 **À nettoyer plus tard :** `FauxMachineRepository` n'est plus utilisé
 depuis Room (code mort à supprimer avant la remise).
 
+## Étape I : Firebase et synchronisation (dates)
+
+**Objectif :** relier l'ESP32 à l'app via Firebase Realtime Database : valeurs en direct, historique, alertes, seuils, commande de refroidissement. Room reste la source unique de vérité.
+
+**Travail fait par moi :** Gradle et plugin Firebase, `google-services.json` (ignoré par Git), permission INTERNET, `docs/firebase.md`, mise à jour de `donnees.md` et `AGENTS.md`, modification du code ESP32 (historique `mesures`, `journalAlertes`).
+
+**Décisions personnelles :**
+- Garder le SDK Firebase au lieu de Retrofit (écoute en direct).
+- L'ESP32 écrit l'historique (il persiste app fermée) ; l'app le copie dans Room.
+- Identifiant saisi dans l'écran Ajout, identique à `MACHINE_ID` ; l'app écrit les seuils dans Firebase.
+- L'ESP32 décide des alertes ; l'app les affiche sans les recalculer.
+- `@Insert` simple pour Ajout, IGNORE/@Upsert pour la synchro.
+- Refus de `fallbackToDestructiveMigration` (interdit par AGENTS.md).
+
+**Erreurs de l'outil et corrections :**
+1. Plan de `enLigne` mélangeant l'horloge de l'ESP32 et du téléphone : corrigé par une heure de réception locale.
+2. Ligne `firebase-analytics` copiée de la console : conflit de version Kotlin, détecté par `assembleDebug`, ligne retirée.
+3. Dépendance `firebase-database` absente : Gemini s'est arrêté comme demandé, ajoutée par moi.
+4. Règle « ignorer un `maj` identique » : ignorait des messages vivants, `enLigne` alternait ; diagnostic demandé avant le code, règle corrigée.
+5. `fallbackToDestructiveMigration` proposé : refusé.
+6. Tests unitaires verts mais bugs détectés seulement sur matériel réel (alternance, absence de rafraîchissement, courbe, fuseau de l'émulateur).
+7. Sélecteur de période qui filtrait aussi l'historique : séparé.
+
+**Vérifications :** test de bout en bout avec l'ESP32 (ajout, valeurs en direct, courbe, alertes, hors ligne en ~20 s, Refroidir), mode avion, rotation, `test` et `lint`.
+
+**Limites connues :** règles Firebase ouvertes en développement, pas de nettoyage des anciennes mesures, historique limité aux 100 dernières lignes affichées.
+
 ## Bilan réflexif 
 
 - Où l'IA m'a fait gagner le plus de temps :
