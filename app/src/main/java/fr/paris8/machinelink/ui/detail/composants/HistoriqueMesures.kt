@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.paris8.machinelink.R
 import fr.paris8.machinelink.data.Mesure
@@ -33,7 +36,10 @@ fun HistoriqueMesures(
     val displayedMesures = mesures.take(visibleCount)
 
     Card(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
             modifier = Modifier
@@ -43,7 +49,9 @@ fun HistoriqueMesures(
         ) {
             Text(
                 text = stringResource(id = R.string.historique_title),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
             )
 
             if (mesures.isEmpty()) {
@@ -84,12 +92,18 @@ fun HistoriqueMesures(
                 ) {
                     if (visibleCount > 5) {
                         TextButton(onClick = onVoirMoins) {
-                            Text(text = stringResource(id = R.string.voir_moins))
+                            Text(
+                                text = stringResource(id = R.string.voir_moins),
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
                     if (mesures.size > visibleCount) {
                         TextButton(onClick = onVoirPlus) {
-                            Text(text = stringResource(id = R.string.voir_plus))
+                            Text(
+                                text = stringResource(id = R.string.voir_plus),
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
                 }

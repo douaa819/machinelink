@@ -1,5 +1,8 @@
 package fr.paris8.machinelink.ui.detail.composants
 
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,7 +11,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,19 +21,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import fr.paris8.machinelink.R
 import fr.paris8.machinelink.data.Mesure
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun EvolutionChart(
@@ -36,7 +41,8 @@ fun EvolutionChart(
     unit: String,
     mesures: List<Mesure>,
     valueSelector: (Mesure) -> Double,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    lineColor: Color = MaterialTheme.colorScheme.primary
 ) {
     val contentDesc = stringResource(id = R.string.chart_content_description)
     val textMeasurer = rememberTextMeasurer()
@@ -46,7 +52,10 @@ fun EvolutionChart(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .semantics { contentDescription = contentDesc }
+            .semantics { contentDescription = contentDesc },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
             modifier = Modifier
@@ -56,7 +65,9 @@ fun EvolutionChart(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
             )
 
             if (mesures.size < 2) {
@@ -73,9 +84,8 @@ fun EvolutionChart(
                     )
                 }
             } else {
-                val lineColor = MaterialTheme.colorScheme.primary
                 val gridColor = MaterialTheme.colorScheme.outlineVariant
-                val pointColor = MaterialTheme.colorScheme.primary
+                val pointColor = lineColor
 
                 val values = mesures.map(valueSelector)
                 val rawMin = values.minOrNull() ?: 0.0
@@ -150,10 +160,31 @@ fun EvolutionChart(
                             }
                         }
 
+                        // Gradient fill under the curve
+                        if (points.isNotEmpty()) {
+                            val fillPath = Path().apply {
+                                addPath(path)
+                                lineTo(points.last().x, height)
+                                lineTo(points.first().x, height)
+                                close()
+                            }
+                            drawPath(
+                                path = fillPath,
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        lineColor.copy(alpha = 0.35f),
+                                        lineColor.copy(alpha = 0.0f)
+                                    ),
+                                    startY = 0f,
+                                    endY = height
+                                )
+                            )
+                        }
+
                         drawPath(
                             path = path,
                             color = lineColor,
-                            style = Stroke(width = 2.5.dp.toPx())
+                            style = Stroke(width = 3.dp.toPx())
                         )
 
                         points.forEach { point ->

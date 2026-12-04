@@ -304,6 +304,25 @@ depuis Room (code mort à supprimer avant la remise).
 
 **Limites connues :** règles Firebase ouvertes en développement, pas de nettoyage des anciennes mesures, historique limité aux 100 dernières lignes affichées.
 
+## Étape J : Notifications d'alertes
+
+**Objectif :** notification système à l'arrivée d'une nouvelle alerte, clic ouvrant l'écran Détail de la machine.
+
+**Prompt clé :** notification des alertes nouvelles uniquement (absentes de Room, reçues après le premier snapshot), canal, permission POST_NOTIFICATIONS, clic vers le Détail avec identifiant.
+
+**Accepté :** `MachineNotificationManager`, icône `ic_notification` dédiée, demande de permission avec explication préalable.
+
+**Modifié / rejeté :** j'ai demandé une icône monochrome au lieu de l'icône d'application, et une explication du cas « app fermée » avant le code.
+
+**Erreurs de l'outil :**
+1. Gemini a codé sans répondre à mes deux questions préalables (entorse à ma règle « plan avant code »).
+2. `DetailViewModel` et `AjoutViewModel` créés sans `key` : le Détail de la machine 2 affichait la machine 1, et le second « + » revenait aussitôt à la liste (statut `Succes` conservé). Détecté en test manuel, corrigé.
+3. L'extra de l'Intent relu à chaque rotation pouvait ré-empiler un Détail : corrigé.
+
+**Vérifications :** test sur émulateur Android 13+, alerte par le potentiomètre, clic sur la notification, trois ajouts d'affilée, rotation. Sur Android 11 aucune demande de permission n'apparaît (normal).
+
+**Limites :** notification seulement tant que le processus de l'app est actif (pas de service au premier plan ni FCM) ; pas de message fiable pour un ajout hors connexion.
+
 ## Bilan réflexif 
 
 - Où l'IA m'a fait gagner le plus de temps :

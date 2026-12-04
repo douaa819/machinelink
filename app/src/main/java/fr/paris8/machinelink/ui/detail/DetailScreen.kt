@@ -1,5 +1,6 @@
 package fr.paris8.machinelink.ui.detail
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,10 +26,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.paris8.machinelink.R
@@ -71,7 +74,12 @@ fun DetailScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(text = title) },
+                title = {
+                    Text(
+                        text = title,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -79,7 +87,12 @@ fun DetailScreen(
                             contentDescription = stringResource(id = R.string.back_button_desc)
                         )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
+                )
             )
         }
     ) { innerPadding ->
@@ -102,7 +115,8 @@ fun DetailScreen(
                     ) {
                         Text(
                             text = stringResource(id = R.string.detail_not_found),
-                            style = MaterialTheme.typography.bodyLarge
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -116,7 +130,8 @@ fun DetailScreen(
                         Text(
                             text = uiState.message,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.error,
+                            fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Button(onClick = onRetry) {
@@ -224,7 +239,8 @@ fun DetailScreen(
                                 title = stringResource(id = R.string.chart_title),
                                 unit = "°C",
                                 mesures = uiState.mesures,
-                                valueSelector = { it.temperature }
+                                valueSelector = { it.temperature },
+                                lineColor = MaterialTheme.colorScheme.primary
                             )
                         }
                         item {
@@ -232,7 +248,8 @@ fun DetailScreen(
                                 title = stringResource(id = R.string.chart_niveau_title),
                                 unit = "%",
                                 mesures = uiState.mesures,
-                                valueSelector = { it.niveau }
+                                valueSelector = { it.niveau },
+                                lineColor = MaterialTheme.colorScheme.tertiary
                             )
                         }
                         item {
@@ -258,7 +275,8 @@ fun DetailScreen(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light Mode", showBackground = true)
+@Preview(name = "Dark Mode", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun DetailScreenLoadingPreview() {
     MachineLinkTheme {
@@ -278,7 +296,8 @@ fun DetailScreenLoadingPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light Mode", showBackground = true)
+@Preview(name = "Dark Mode", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun DetailScreenSuccessPreview() {
     MachineLinkTheme {
@@ -321,7 +340,8 @@ fun DetailScreenSuccessPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light Mode", showBackground = true)
+@Preview(name = "Dark Mode", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun DetailScreenNotFoundPreview() {
     MachineLinkTheme {
@@ -341,7 +361,8 @@ fun DetailScreenNotFoundPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light Mode", showBackground = true)
+@Preview(name = "Dark Mode", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun DetailScreenErrorPreview() {
     MachineLinkTheme {
