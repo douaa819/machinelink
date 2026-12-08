@@ -22,6 +22,7 @@
     <string name="alerte_temp_haute">Température trop haute</string>
     <string name="alerte_niveau_bas">Niveau trop bas</string>
     <string name="alerte_montee_rapide">Montée rapide de température</string>
+    <string name="alerte_icon_desc">Icône d\'avertissement d\'alerte</string>
     <string name="historique_title">Historique des mesures</string>
     <string name="no_mesures">Aucune mesure enregistrée</string>
     <string name="chart_title">Évolution de la température</string>
@@ -44,6 +45,7 @@
     <string name="seuil_temp_label">Seuil de température (°C)</string>
     <string name="seuil_niveau_label">Seuil de niveau (%)</string>
     <string name="enregistrer_button">Enregistrer</string>
+    <string name="ajouter_machine">Ajouter une machine</string>
     <string name="ajouter_machine_fab_desc">Ajouter une machine</string>
     <string name="error_id_requis">L\'identifiant est requis</string>
     <string name="error_id_invalide">Format invalide (lettres minuscules, chiffres et tirets uniquement)</string>

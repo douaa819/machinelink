@@ -47,6 +47,7 @@ fun AjoutScreen(
 
     Scaffold(
         modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             AjoutTopBar(onBackClick = onBackClick)
         }

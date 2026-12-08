@@ -4,12 +4,16 @@
 
 | Étape | Date | Objectif | Outil / modèle | Erreurs de l'outil détectées |
 |---|---|---|---|---|
-| C | 16/11/2026 | Nettoyage de MainActivity + navigation initiale | Gemini (3.5 Flash Lite) | Plan flou avec un « placeholder » |
-| D | 17/11/2026 | Modèles de données + repository factice | Gemini (3.5 Flash Lite) | Aucune détectée |
-| E | 18/11/2026 | Écran Liste des machines | Gemini (3.5 Flash Lite) | Route et Screen regroupés ; ViewModel lié à une classe concrète |
-| F | 19/11/2026 | Écran Détail d'une machine | Gemini (3.5 Flash Lite) | Texte en dur, marge doublée, faux avertissement, formats en dur |
-| G | 20/11/2026 | Écran Ajout d'une machine | Gemini (3.5 Flash Lite) | Chaîne en double, statut séparé du formulaire, risque de double retour et de double clic, validation imprécise (NaN, bornes) |
-| H | 23/11/2026 | Persistance locale avec Room 3 | Gemini (3.5 Flash Lite) | `REPLACE` ajouté sans demande, tri des machines oublié, convertisseur d'enum inutile, écriture Room 2 de `databaseBuilder` |
+| C | `16/11/2026` | Nettoyage de MainActivity + navigation initiale | Gemini (3.5 Flash Lite) | Plan flou avec un « placeholder » |
+| D | `17/11/2026` | Modèles de données + repository factice | Gemini (3.5 Flash Lite) | Aucune détectée |
+| E | `18/11/2026` | Écran Liste des machines | Gemini (3.5 Flash Lite) | Route et Screen regroupés ; ViewModel lié à une classe concrète |
+| F | `19/11/2026` | Écran Détail d'une machine | Gemini (3.5 Flash Lite) | Texte en dur, marge doublée, faux avertissement, formats en dur |
+| G | `20/11/2026` | Écran Ajout d'une machine | Gemini (3.5 Flash Lite) | Chaîne en double, statut séparé du formulaire, risque de double retour et de double clic|
+| H | `23/11/2026` | Persistance locale avec Room 3 | Gemini (3.5 Flash Lite) | `REPLACE` ajouté sans demande, tri des machines oublié, convertisseur d'enum inutile, écriture Room 2 de `databaseBuilder` |
+| I | `30/11/2026` | Firebase et synchronisation (ESP32, Room source unique) | Gemini (3.5 Flash Lite) | Horloges ESP32 / téléphone mélangées pour `enLigne` ; règle « `maj` identique » fausse ; `fallbackToDestructiveMigration` refusé ; bugs vus seulement sur matériel réel ; période filtrant l'historique |
+| J | `03/12/2026` | Notifications d'alertes, clic vers le Détail | Gemini (3.5 Flash Lite) | Code écrit sans réponse à mes questions ; ViewModels sans `key` ; extra d'Intent relu à la rotation |
+| K | `04/12/2026` | Design : palette, splash, icône | Gemini (3.5 Flash Lite) | Minimum fait, plans à corriger ; `dynamicColor = true` ; deux bandes bleues ; double padding |
+
 
 ---
 
@@ -30,8 +34,7 @@ Contraintes : aucune dépendance, aucun fichier Gradle modifié.
 navigation/, l'absence de modification Gradle.
 
 **Modifié / rejeté :** le plan proposait un « placeholder ». Je l'ai
-refusé car mon AGENTS.md demande du code sans placeholder. J'ai demandé un
-vrai début de Navigation 3 et la gestion du padding des barres système.
+refusé. J'ai demandé un vrai début de Navigation 3 et la gestion du padding des barres système.
 
 **Erreurs de l'outil :** plan flou (« blank/nav structure »). Détecté en
 relisant le plan avant de valider.
@@ -68,10 +71,10 @@ immuables, pas de `!!`, repository exposé en `Flow`.
 ## Étape E : Écran Liste (18/11/2026)
 
 **Objectif :** premier écran complet (Route, Screen, ViewModel, UiState).
-
+```
 **Prompt clé :** structure Route / Screen / ViewModel / UiState, LazyColumn
 avec `key`, une Preview par état, interdictions de l'AGENTS.md.
-
+```
 **Accepté :** UiState (Loading, Success, Error), LazyColumn, previews.
 
 **Modifié / rejeté :**
@@ -80,11 +83,7 @@ avec `key`, une Preview par état, interdictions de l'AGENTS.md.
 - ViewModel qui crée directement `FauxMachineRepository` : refusé. Il doit
   recevoir l'interface `MachineRepository` via une `ViewModelProvider.Factory`,
   pour pouvoir remplacer le faux repository par Room puis Firebase.
-- Je lui ai demandé où est créée l'instance unique du repository
-  (réponse : `AppContainer`).
 
-**Erreurs de l'outil :** les deux points ci-dessus, détectés en comparant
-le plan à mon AGENTS.md.
 
 **Dépendance ajoutée (décision personnelle) :** `kotlinx-coroutines-test`
 en `testImplementation`, pour tester les états du ViewModel. Validée par
@@ -98,17 +97,16 @@ moi, uniquement pour les tests.
 
 **Objectif :** écran Détail avec température, niveau, courbe, alertes et
 historique, via un identifiant passé en navigation.
-
+```
 **Prompt clé :** analyse d'abord (sans modifier de fichier), puis plan
 validé avec 6 précisions : nommage cohérent, `onBack`, `retry()` réellement
-branché, un composable par bloc, cas limites du graphique, aucune nouvelle
+branché, un composable par bloc,  aucune nouvelle
 dépendance.
+```
 
 **Accepté :** graphique dessiné avec `Canvas` (natif Compose, aucune
 bibliothèque), UiState à 4 états, navigation par identifiant.
 
-**Modifié / rejeté :** pas de bouton « Refroidir » à cette étape (prévu
-plus tard, étape L).
 
 **Erreurs de l'outil détectées à la relecture du code :**
 1. `Text("←")` pour le bouton retour : texte en dur, pas d'icône ni de
@@ -127,7 +125,7 @@ plus tard, étape L).
 3. Cas sans mesure : affichage de « -- » et aucun avertissement, au lieu de
    0.0 qui déclenchait une fausse alerte de niveau.
 4. Formats : `"%.1f °C"` et `"%.1f %%"` déplacés dans `strings.xml` avec un
-   argument (`%1$.1f`), pour respecter « aucun texte en dur ».
+   argument (`%1$.1f`).
 5. `SimpleDateFormat` mémorisé avec `remember` : sans cela, il est recréé à
    chaque recomposition alors qu'il ne change pas.
 
@@ -139,7 +137,7 @@ plus tard, étape L).
 et d'y placer un composable par fichier (`StatusCard`, `KpiCard`,
 `EvolutionChart`, `AlertesCard`, `HistoriqueMesures`) pour faciliter la
 lecture. Déplacement pur, sans changer le comportement. Vérifié par le
-build, les tests unitaires (même nombre) et l'émulateur.
+build, les tests unitaires et l'émulateur.
 
 
 
@@ -242,26 +240,20 @@ Gradle ; pas de allowMainThreadQueries ni fallbackToDestructiveMigration.
 - `OnConflictStrategy.REPLACE` refusé : non prévu au dictionnaire.
 - `ORDER BY nom ASC` ajouté à `getMachines()`.
 - Écriture de `databaseBuilder` : le premier plan utilisait la forme
-  Room 2 (`AppDatabase::class.java`). J'ai refusé de valider, fourni
-  l'extrait du cours 6 dans le prompt et demandé un plan refait avec une
-  explication de chaque fichier. Comme Gemini n'a pas accès à mes cours,
-  c'est à moi de lui transmettre ces informations.
+  Room 2 (`AppDatabase::class.java`). J'ai refusé de valider
 - Convertisseur `TypeAlerte` : prévu par Gemini puis supprimé après
   vérification, car Room 3 gère l'enum seul.
 
 **Erreurs de l'outil et corrections :**
 1. `REPLACE` ajouté sans demande : détecté en relisant le plan, corrigé
    avant le code.
-2. Tri des machines oublié, alors que le plan affirmait « aucun écart » :
-   détecté en comparant le plan au dictionnaire.
+2. Tri des machines oublié
 3. Convertisseur d'enum inutile : détecté en questionnant sa nécessité,
    confirmé par le schéma exporté (`type TEXT NOT NULL`).
-4. Syntaxe Room 2 pour `databaseBuilder` : détectée en comparant avec le
-   cours, corrigée en refaisant le plan.
-5. Contradiction sur l'emplacement de `FakeMachineRepository` : vérifié
-   dans l'arborescence, il est bien dans `src/test`.
+4. Syntaxe Room 2 pour `databaseBuilder` : détectée et corrigée en refaisant le plan.
 
-**Écart repéré dans le code de l'agent (livrable du cours 6) :** le plan
+
+**Écart repéré dans le code de l'agent :** le plan
 H4 déclarait « aucun écart avec docs/donnees.md » alors que le tri des
 machines et la stratégie `REPLACE` n'étaient pas conformes.
 
@@ -274,27 +266,22 @@ machines et la stratégie `REPLACE` n'étaient pas conformes.
 - Database Inspector : ligne présente dans la table `machines`.
 - Rotation sur la Liste et le Détail sans perte.
 
-**À nettoyer plus tard :** `FauxMachineRepository` n'est plus utilisé
-depuis Room (code mort à supprimer avant la remise).
 
-## Étape I : Firebase et synchronisation (dates)
+## Étape I : Firebase et synchronisation (30-11-2026)
 
 **Objectif :** relier l'ESP32 à l'app via Firebase Realtime Database : valeurs en direct, historique, alertes, seuils, commande de refroidissement. Room reste la source unique de vérité.
 
 **Travail fait par moi :** Gradle et plugin Firebase, `google-services.json` (ignoré par Git), permission INTERNET, `docs/firebase.md`, mise à jour de `donnees.md` et `AGENTS.md`, modification du code ESP32 (historique `mesures`, `journalAlertes`).
 
 **Décisions personnelles :**
-- Garder le SDK Firebase au lieu de Retrofit (écoute en direct).
 - L'ESP32 écrit l'historique (il persiste app fermée) ; l'app le copie dans Room.
 - Identifiant saisi dans l'écran Ajout, identique à `MACHINE_ID` ; l'app écrit les seuils dans Firebase.
 - L'ESP32 décide des alertes ; l'app les affiche sans les recalculer.
 - `@Insert` simple pour Ajout, IGNORE/@Upsert pour la synchro.
-- Refus de `fallbackToDestructiveMigration` (interdit par AGENTS.md).
+- Refus de `fallbackToDestructiveMigration`.
 
 **Erreurs de l'outil et corrections :**
 1. Plan de `enLigne` mélangeant l'horloge de l'ESP32 et du téléphone : corrigé par une heure de réception locale.
-2. Ligne `firebase-analytics` copiée de la console : conflit de version Kotlin, détecté par `assembleDebug`, ligne retirée.
-3. Dépendance `firebase-database` absente : Gemini s'est arrêté comme demandé, ajoutée par moi.
 4. Règle « ignorer un `maj` identique » : ignorait des messages vivants, `enLigne` alternait ; diagnostic demandé avant le code, règle corrigée.
 5. `fallbackToDestructiveMigration` proposé : refusé.
 6. Tests unitaires verts mais bugs détectés seulement sur matériel réel (alternance, absence de rafraîchissement, courbe, fuseau de l'émulateur).
@@ -302,30 +289,57 @@ depuis Room (code mort à supprimer avant la remise).
 
 **Vérifications :** test de bout en bout avec l'ESP32 (ajout, valeurs en direct, courbe, alertes, hors ligne en ~20 s, Refroidir), mode avion, rotation, `test` et `lint`.
 
-**Limites connues :** règles Firebase ouvertes en développement, pas de nettoyage des anciennes mesures, historique limité aux 100 dernières lignes affichées.
 
-## Étape J : Notifications d'alertes
+## Étape J : Notifications d'alertes (03-12-2026)
 
 **Objectif :** notification système à l'arrivée d'une nouvelle alerte, clic ouvrant l'écran Détail de la machine.
 
-**Prompt clé :** notification des alertes nouvelles uniquement (absentes de Room, reçues après le premier snapshot), canal, permission POST_NOTIFICATIONS, clic vers le Détail avec identifiant.
+**Prompt clé :** notification des alertes nouvelles uniquement (absentes de Room, 
+reçues après le premier snapshot),
+canal, permission POST_NOTIFICATIONS, clic vers le Détail avec identifiant.
 
 **Accepté :** `MachineNotificationManager`, icône `ic_notification` dédiée, demande de permission avec explication préalable.
 
-**Modifié / rejeté :** j'ai demandé une icône monochrome au lieu de l'icône d'application, et une explication du cas « app fermée » avant le code.
+**Modifié / rejeté :** j'ai demandé une icône monochrome au lieu de l'icône d'application.
 
 **Erreurs de l'outil :**
 1. Gemini a codé sans répondre à mes deux questions préalables (entorse à ma règle « plan avant code »).
-2. `DetailViewModel` et `AjoutViewModel` créés sans `key` : le Détail de la machine 2 affichait la machine 1, et le second « + » revenait aussitôt à la liste (statut `Succes` conservé). Détecté en test manuel, corrigé.
+2. `DetailViewModel` et `AjoutViewModel` créés sans `key` : le Détail de la machine 2 affichait la machine 1, et le second « + » 
+revenait aussitôt à la liste (statut `Succes` conservé). Détecté en test manuel, corrigé.
 3. L'extra de l'Intent relu à chaque rotation pouvait ré-empiler un Détail : corrigé.
 
-**Vérifications :** test sur émulateur Android 13+, alerte par le potentiomètre, clic sur la notification, trois ajouts d'affilée, rotation. Sur Android 11 aucune demande de permission n'apparaît (normal).
+**Vérifications :** test sur émulateur Android 13+, alerte par le potentiomètre, clic sur la notification, 
+trois ajouts d'affilée, rotation. 
 
-**Limites :** notification seulement tant que le processus de l'app est actif (pas de service au premier plan ni FCM) ; pas de message fiable pour un ajout hors connexion.
+**Limites :** notification seulement tant que le processus de l'app est actif (pas de service au premier plan ni FCM).
+
+## Etape K: Design ; palette, splash, icône (04-12-2026) 
+
+**Objectif** : rendre l'interface plus sobre et professionnelle.
+
+**Résumé** : j'ai fait plusieurs essais de design avec l'agent. Le résultat n'était pas satisfaisant.
+Il n'a fait que le minimum, j'ai donc dû corriger ses plans et préciser mes prompts à chaque fois.
+
 
 ## Bilan réflexif 
 
-- Où l'IA m'a fait gagner le plus de temps :
-- Où elle m'a induite en erreur :
-- Ce que je ferais différemment 
+**Où l'IA m'a fait gagner le plus de temps :**
+- Le code répétitif : entités, DAO, écrans Compose, ViewModels, tests unitaires.
+- La mise en place de l'architecture une fois mes règles écrites dans AGENTS.md
+  et mes spécifications (docs/donnees.md, docs/firebase.md) fournies.
+- Les tâches de rangement (composants séparés, strings.xml, etc).
+
+**Où elle m'a induite en erreur :**
+- Elle a ajouté des choix que je n'avais pas demandés : REPLACE à l'insertion,
+  fallbackToDestructiveMigration, dépendance Firebase Analytics copiée de la console.
+- Elle a mélangé l'horloge de l'ESP32 et celle du téléphone pour décider
+  « en ligne », ce qui faisait alterner l'état.
+- Des bugs invisibles aux tests unitaires : ViewModel réutilisé sans key
+  (la machine 2 affichait la machine 1), écran Ajout fermé aussitôt,
+  courbe mal échelonnée. Je les ai trouvés en testant sur émulateur
+  avec la vraie carte.
+- Elle a parfois codé avant ma validation du plan.
+
+**Ce que je ferais différemment :**
+- Préparer le thème et la palette dès le début.
 ---

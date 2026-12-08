@@ -20,6 +20,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -72,28 +73,32 @@ fun DetailScreen(
 
     Scaffold(
         modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = title,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(id = R.string.back_button_desc)
+            Column {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = title,
+                            fontWeight = FontWeight.Bold
                         )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBackClick) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(id = R.string.back_button_desc)
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onSurface
+                    )
                 )
-            )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
         }
     ) { innerPadding ->
         Box(
@@ -169,6 +174,27 @@ fun DetailScreen(
                             StatusCard(machine = uiState.machine)
                         }
                         item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                KpiCard(
+                                    title = stringResource(id = R.string.temperature_label),
+                                    value = tempValue,
+                                    seuil = tempSeuil,
+                                    isWarning = isTempWarning,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                KpiCard(
+                                    title = stringResource(id = R.string.niveau_label),
+                                    value = nivValue,
+                                    seuil = nivSeuil,
+                                    isWarning = isNivWarning,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                        item {
                             RefroidissementCard(
                                 machine = uiState.machine,
                                 isActionInProgress = uiState.isActionInProgress,
@@ -208,27 +234,6 @@ fun DetailScreen(
                             }
                         }
                         item {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                KpiCard(
-                                    title = stringResource(id = R.string.temperature_label),
-                                    value = tempValue,
-                                    seuil = tempSeuil,
-                                    isWarning = isTempWarning,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                KpiCard(
-                                    title = stringResource(id = R.string.niveau_label),
-                                    value = nivValue,
-                                    seuil = nivSeuil,
-                                    isWarning = isNivWarning,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                        item {
                             PeriodeSelector(
                                 selectedPeriode = uiState.periode,
                                 onPeriodeSelected = onPeriodeSelected
@@ -249,7 +254,7 @@ fun DetailScreen(
                                 unit = "%",
                                 mesures = uiState.mesures,
                                 valueSelector = { it.niveau },
-                                lineColor = MaterialTheme.colorScheme.tertiary
+                                lineColor = MaterialTheme.colorScheme.secondary
                             )
                         }
                         item {

@@ -51,7 +51,7 @@ fun HistoriqueMesures(
                 text = stringResource(id = R.string.historique_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             if (mesures.isEmpty()) {

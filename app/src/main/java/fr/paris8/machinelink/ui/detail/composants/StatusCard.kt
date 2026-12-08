@@ -4,12 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,9 +31,8 @@ fun StatusCard(
     machine: Machine,
     modifier: Modifier = Modifier
 ) {
-    val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val onlineColor = if (machine.enLigne) MaterialTheme.statusColors.normal else inactiveColor
-    val vanneColor = if (machine.vanneOuverte) MaterialTheme.statusColors.normal else inactiveColor
+    val onlineColor = if (machine.enLigne) MaterialTheme.statusColors.normal else MaterialTheme.colorScheme.onSurface
+    val vanneColor = if (machine.vanneOuverte) MaterialTheme.statusColors.normal else MaterialTheme.colorScheme.onSurface
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -44,44 +40,30 @@ fun StatusCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(IntrinsicSize.Min)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Bandeau d'état : vert si la machine est en ligne
-            Box(
-                modifier = Modifier
-                    .width(6.dp)
-                    .fillMaxHeight()
-                    .background(color = onlineColor)
+            StatutLigne(
+                label = stringResource(id = R.string.statut_label),
+                valeur = if (machine.enLigne) {
+                    stringResource(id = R.string.machine_online)
+                } else {
+                    stringResource(id = R.string.machine_offline)
+                },
+                couleur = onlineColor
             )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                StatutLigne(
-                    label = stringResource(id = R.string.statut_label),
-                    valeur = if (machine.enLigne) {
-                        stringResource(id = R.string.machine_online)
-                    } else {
-                        stringResource(id = R.string.machine_offline)
-                    },
-                    couleur = onlineColor
-                )
-                StatutLigne(
-                    label = stringResource(id = R.string.vanne_label),
-                    valeur = if (machine.vanneOuverte) {
-                        stringResource(id = R.string.vanne_ouverte)
-                    } else {
-                        stringResource(id = R.string.vanne_fermee)
-                    },
-                    couleur = vanneColor
-                )
-            }
+            StatutLigne(
+                label = stringResource(id = R.string.vanne_label),
+                valeur = if (machine.vanneOuverte) {
+                    stringResource(id = R.string.vanne_ouverte)
+                } else {
+                    stringResource(id = R.string.vanne_fermee)
+                },
+                couleur = vanneColor
+            )
         }
     }
 }
@@ -100,7 +82,7 @@ private fun StatutLigne(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -112,7 +94,7 @@ private fun StatutLigne(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = valeur,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
                 color = couleur
             )
