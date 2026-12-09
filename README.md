@@ -24,9 +24,9 @@ MachineLink permet au technicien de surveiller ses cuves à distance, d'être al
 
 ## Captures d'écran
 
-| Liste | Ajout | Détail | Détail |
-|---|---|---|---|
-| ![Liste](store/screenshots/liste.png) | ![Ajout](store/screenshots/ajout.png) | ![Détail 1](store/screenshots/detail1.png) | ![Détail 2](store/screenshots/detail2.png) |
+| Liste | Ajout | Détail | Détail | Notification |
+|---|---|---|---|---|
+| ![Liste](store/screenshots/liste.png) | ![Ajout](store/screenshots/ajout.png) | ![Détail 1](store/screenshots/detail1.png) | ![Détail 2](store/screenshots/detail2.png) | ![Notification](store/screenshots/notification.png) |
 ## Démonstration
 Vidéo de démonstration (interaction entre application et carte ESP32) : https://drive.google.com/file/d/1r4qaG-MKml84uRDIksPMhfkKGxuBy3by/view?usp=sharing
 
