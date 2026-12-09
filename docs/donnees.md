@@ -64,3 +64,5 @@ les doublons. L'écran Ajout garde un @Insert simple (un conflit = erreur).
 - horodatage mesure = clé Firebase (secondes) × 1000
 - horodatage alerte = `maj` (secondes) × 1000
 - enLigne = dernière `etat/maj` datant de moins de 60 s
+
+```

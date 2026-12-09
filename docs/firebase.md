@@ -20,4 +20,6 @@
 | Chemin | Utilisation |
 |---|---|
 | machines/{id}/seuils/tempMax, niveauBas | à l'ajout |
-| machines/{id}/commande/mode, refroidir | bouton Refroidir (plus tard) |
+| machines/{id}/commande/mode, refroidir | bouton Refroidir |
+
+```
