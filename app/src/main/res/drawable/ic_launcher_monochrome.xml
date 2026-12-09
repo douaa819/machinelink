@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Version monochrome pour icônes thématiques Android 13+ -->
+    <path
+        android:fillColor="@color/black"
+        android:pathData="M40,70 L43,70 L41,83 L38,83 Z" />
+    <path
+        android:fillColor="@color/black"
+        android:pathData="M65,70 L68,70 L70,83 L67,83 Z" />
+    <path
+        android:fillColor="@color/black"
+        android:pathData="M51,25 H57 V29 H51 Z" />
+    <path
+        android:fillColor="@color/black"
+        android:pathData="M38,36 C38,31 70,31 70,36 Z" />
+    <path
+        android:fillColor="@color/black"
+        android:pathData="M38,36 H70 V66 H38 Z" />
+    <path
+        android:fillColor="@color/black"
+        android:pathData="M38,66 L54,75 L70,66 Z" />
+    <path
+        android:fillColor="@color/black"
+        android:pathData="M64,43 H68 V45 H64 Z" />
+    <path
+        android:fillColor="@color/black"
+        android:pathData="M64,50 H68 V52 H64 Z" />
+    <path
+        android:fillColor="@color/black"
+        android:pathData="M64,57 H68 V59 H64 Z" />
+</vector>
